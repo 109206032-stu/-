@@ -622,6 +622,48 @@
             color: var(--text-muted);
         }
 
+        /* 分頁控制列 */
+        .pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+}
+
+.page-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    background: #eff6ff;
+}
+
+.page-btn.active {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #ffffff;
+}
+
+.page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
         /* 架構說明區塊 */
         .architecture-note {
             margin-top: 2rem;
@@ -984,7 +1026,7 @@
                     <h3>🗂️ CAP v1.2 警報詳細清單</h3>
                     <span class="alerts-count-text" id="alertsCountText">顯示 0 筆警報</span>
                 </div>
-                <div id="alertsList" class="alerts-list"></div>
+                <div id="alertsPagination" class="pagination-bar" aria-label="警報清單分頁"></div>
 
                 <!-- 架構說明小區塊 -->
                 <div class="architecture-note">
@@ -1204,6 +1246,8 @@
             let currentMode = "demo"; // 'demo' | 'json' | 'ncdr'
             let lastUpdatedStr = "";
             let currentIgAlert = null;
+            const ALERTS_PER_PAGE = 5;
+            let currentPage = 1;
 
             // DOM 元素
             const elModeBadge = document.getElementById("modeBadge");
@@ -1221,6 +1265,7 @@
             const elBtnResetFilters = document.getElementById("btnResetFilters");
             const elAlertsList = document.getElementById("alertsList");
             const elAlertsCountText = document.getElementById("alertsCountText");
+            const elAlertsPagination = document.getElementById("alertsPagination");
 
             const elIgModal = document.getElementById("igModal");
             const elBtnCloseModal = document.getElementById("btnCloseModal");
@@ -1614,59 +1659,103 @@
             }
 
             // 繪製警報詳細清單
-            function renderAlertsList(alerts) {
-                elAlertsCountText.textContent = `顯示 ${alerts.length} 筆警報（共 ${currentAlerts.length} 筆）`;
+            function renderPagination(totalItems, totalPages) {
+    if (totalItems <= ALERTS_PER_PAGE) {
+        elAlertsPagination.innerHTML = "";
+        return;
+    }
 
-                if (alerts.length === 0) {
-                    elAlertsList.innerHTML = `
-                        <div class="empty-state">
-                            <p style="margin: 0; font-size: 1rem;">找不到符合目前篩選條件的警報資料。</p>
-                            <p style="margin: 0.35rem 0 0 0; font-size: 0.88rem;">請嘗試切換災害類型、警戒等級或清除縣市關鍵字。</p>
-                        </div>
-                    `;
-                    return;
-                }
+    let html = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>上一頁</button>`;
 
-                elAlertsList.innerHTML = alerts.map((alert, idx) => {
-                    const meta = getSeverityMeta(alert.severity);
-                    const guide = getGuideLink(alert.category);
-                    const threadsText = buildSocialText(alert, false);
-                    const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(threadsText)}`;
+    for (let p = 1; p <= totalPages; p++) {
+        html += `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+    }
 
-                    return `
-                        <article class="alert-card ${meta.cardClass}">
-                            <div class="alert-top">
-                                <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}｜${escapeHtml(meta.zhLabel)}</span>
-                                <span class="badge badge-event">${escapeHtml(alert.event)}（${escapeHtml(alert.category)}）</span>
-                                <span class="badge badge-sender">${escapeHtml(alert.sender)}</span>
-                            </div>
-                            <h4 class="alert-headline">${escapeHtml(alert.headline)}</h4>
-                            <div class="alert-meta">
-                                <div><strong>📍 影響區域：</strong>${escapeHtml(alert.areaDesc)}</div>
-                                <div><strong>🕒 有效時間：</strong>${escapeHtml(alert.effective)} ~ ${escapeHtml(alert.expires)}</div>
-                            </div>
-                            <p class="alert-desc">${escapeHtml(alert.description)}</p>
-                            <p class="alert-instruction"><strong>🛡️ 應變建議：</strong>${escapeHtml(alert.instruction)}</p>
-                            <div class="alert-actions">
-                                <a href="${escapeHtml(guide.href)}" class="action-btn btn-guide">📘 ${escapeHtml(guide.label)}</a>
-                                <a href="${escapeHtml(threadsUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn btn-threads">🧵 一鍵轉發 Threads</a>
-                                <button type="button" class="action-btn btn-ig" data-ig-index="${idx}">📸 生成 IG 災情圖卡 PNG</button>
-                            </div>
-                        </article>
-                    `;
-                }).join("");
+    html += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>下一頁</button>`;
 
-                // 綁定 IG 圖卡按鈕事件
-                elAlertsList.querySelectorAll("[data-ig-index]").forEach((btn) => {
-                    btn.addEventListener("click", () => {
-                        const i = Number(btn.getAttribute("data-ig-index"));
-                        const selected = alerts[i];
-                        if (selected) {
-                            openIgModal(selected);
-                        }
-                    });
-                });
+    elAlertsPagination.innerHTML = html;
+
+    elAlertsPagination.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const target = Number(btn.getAttribute("data-page"));
+            if (target >= 1 && target <= totalPages && target !== currentPage) {
+                currentPage = target;
+                renderAlertsList(getFilteredAlerts());
+                const head = document.querySelector(".alerts-section-head");
+                if (head) head.scrollIntoView({ behavior: "smooth", block: "start" });
             }
+        });
+    });
+}
+
+// 繪製警報詳細清單（每頁 5 筆）
+function renderAlertsList(alerts) {
+    const totalItems = alerts.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / ALERTS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * ALERTS_PER_PAGE;
+    const endIdx = Math.min(startIdx + ALERTS_PER_PAGE, totalItems);
+    const pageAlerts = alerts.slice(startIdx, endIdx);
+
+    if (totalItems === 0) {
+        elAlertsCountText.textContent = `顯示 0 筆警報（共 ${currentAlerts.length} 筆）`;
+        elAlertsPagination.innerHTML = "";
+        elAlertsList.innerHTML = `
+            <div class="empty-state">
+                <p style="margin: 0; font-size: 1rem;">找不到符合目前篩選條件的警報資料。</p>
+                <p style="margin: 0.35rem 0 0 0; font-size: 0.88rem;">請嘗試切換災害類型、警戒等級或清除縣市關鍵字。</p>
+            </div>
+        `;
+        return;
+    }
+
+    elAlertsCountText.textContent = `第 ${currentPage} / ${totalPages} 頁｜顯示第 ${startIdx + 1}–${endIdx} 筆（共 ${totalItems} 筆）`;
+
+    elAlertsList.innerHTML = pageAlerts.map((alert, idx) => {
+        const meta = getSeverityMeta(alert.severity);
+        const guide = getGuideLink(alert.category);
+        const threadsText = buildSocialText(alert, false);
+        const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(threadsText)}`;
+
+        return `
+            <article class="alert-card ${meta.cardClass}">
+                <div class="alert-top">
+                    <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}｜${escapeHtml(meta.zhLabel)}</span>
+                    <span class="badge badge-event">${escapeHtml(alert.event)}（${escapeHtml(alert.category)}）</span>
+                    <span class="badge badge-sender">${escapeHtml(alert.sender)}</span>
+                </div>
+                <h4 class="alert-headline">${escapeHtml(alert.headline)}</h4>
+                <div class="alert-meta">
+                    <div><strong>📍 影響區域：</strong>${escapeHtml(alert.areaDesc)}</div>
+                    <div><strong>🕒 有效時間：</strong>${escapeHtml(alert.effective)} ~ ${escapeHtml(alert.expires)}</div>
+                </div>
+                <p class="alert-desc">${escapeHtml(alert.description)}</p>
+                <p class="alert-instruction"><strong>🛡️ 應變建議：</strong>${escapeHtml(alert.instruction)}</p>
+                <div class="alert-actions">
+                    <a href="${escapeHtml(guide.href)}" class="action-btn btn-guide">📘 ${escapeHtml(guide.label)}</a>
+                    <a href="${escapeHtml(threadsUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn btn-threads">🧵 一鍵轉發 Threads</a>
+                    <button type="button" class="action-btn btn-ig" data-ig-index="${idx}">📸 生成 IG 災情圖卡 PNG</button>
+                </div>
+            </article>
+        `;
+    }).join("");
+
+    // 綁定 IG 圖卡按鈕事件（對應當頁 pageAlerts）
+    elAlertsList.querySelectorAll("[data-ig-index]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const i = Number(btn.getAttribute("data-ig-index"));
+            const selected = pageAlerts[i];
+            if (selected) {
+                openIgModal(selected);
+            }
+        });
+    });
+
+    renderPagination(totalItems, totalPages);
+}
+
 
             // 繁體中文自動換行輔助函式（避免文字切邊）
             function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -1884,13 +1973,14 @@
             elBtnDemo.addEventListener("click", () => loadDemoMode());
             elBtnJson.addEventListener("click", loadLocalJsonMode);
 
-            elFilterCategory.addEventListener("change", renderDashboard);
-            elFilterSeverity.addEventListener("change", renderDashboard);
-            elFilterKeyword.addEventListener("input", renderDashboard);
+            elFilterCategory.addEventListener("change", () => { currentPage = 1; renderDashboard(); });
+            elFilterSeverity.addEventListener("change", () => { currentPage = 1; renderDashboard(); });
+            elFilterKeyword.addEventListener("input", () => { currentPage = 1; renderDashboard(); });
             elBtnResetFilters.addEventListener("click", () => {
                 elFilterCategory.value = "ALL";
                 elFilterSeverity.value = "ALL";
                 elFilterKeyword.value = "";
+                currentPage = 1;
                 renderDashboard();
                 showToast("已重設所有篩選條件");
             });
