@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>颱風防護與應對｜台灣天然災害防護指南</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #eef2f7;
+      color: #2c3e50;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4298 0%, #3567cc 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 44px 20px 64px;
+      position: relative;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: -34px auto 48px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(24, 48, 96, 0.07);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      color: #1e3a8a;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 迷思破解區塊 */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .myth-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-left: 5px solid #ef4444;
+    }
+
+    .myth-title {
+      font-weight: 700;
+      color: #b91c1c;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .myth-fact {
+      background: #ecfdf5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      color: #065f46;
+      font-size: 0.95rem;
+    }
+
+    /* 三階段步驟卡片 */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .phase-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-top: 4px solid #3567cc;
+    }
+
+    .phase-item h3 {
+      font-size: 1.1rem;
+      color: #1d4298;
+      margin-bottom: 10px;
+    }
+
+    .phase-item ul {
+      padding-left: 18px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    .phase-item li {
+      margin-bottom: 6px;
+    }
+
+    /* 互動清單 */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3567cc, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .checklist label:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .checklist label.checked {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+      text-decoration: line-through;
+    }
+
+    .btn-reset {
+      margin-top: 14px;
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background: #cbd5e1;
+    }
+
+    /* 互動迷思小測驗 */
+    .quiz-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #1e293b;
+    }
+
+    .quiz-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quiz-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: #1e293b;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-btn:hover {
+      border-color: #3567cc;
+      background: #eff6ff;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .quiz-feedback.correct {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .quiz-feedback.wrong {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.88rem;
+      padding: 10px 20px 36px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.55rem;
+      }
+      .card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../index.html" class="back-link">← 返回台灣天然災害防護指南首頁</a>
+    <h1>🌀 颱風防護與應對</h1>
+    <p>破除常見防颱迷思，落實科學實證的居家防風與排水措施</p>
+  </header>
+
+  <main class="container">
+    <!-- 區塊一：防颱迷思破解 -->
+    <section class="card">
+      <h2>🚨 破除常見防颱迷思</h2>
+      <div class="myth-grid">
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思一：窗戶貼「米字型」膠帶可以抗風防爆？</div>
+          <p>許多人習慣在颱風前於玻璃貼滿米字或交叉膠帶，認為能增加抗風壓能力。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>實證研究指出，貼膠帶<strong>無法增加玻璃抗風強度</strong>，反而可能因「應力集中」導致玻璃更容易破碎。建議改為升級<strong>強化玻璃</strong>、貼上專用<strong>建築防爆膜</strong>，或在颱風來襲時<strong>拉上厚窗簾</strong>作為緩衝，阻擋碎玻璃飛濺。
+          </div>
+        </div>
+
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思二：颱風眼過境無風無雨，可以趁機出門？</div>
+          <p>看到窗外突然放晴、風雨驟停，以為颱風已經遠離而外出採買或巡視。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>颱風眼只是短暫平靜，緊接著會迎來風向完全相反、破壞力更強的眼牆狂風暴雨。請務必<strong>乖乖待在室內</strong>，避免外出遭受掉落物擊傷或受困。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊二：防颱三階段行動指南 -->
+    <section class="card">
+      <h2>📋 防颱三階段核心應對</h2>
+      <div class="phase-grid">
+        <div class="phase-item">
+          <h3>1. 颱風來襲前（準備）</h3>
+          <ul>
+            <li><strong>清理排水：</strong>清除家門口與陽台水溝、排水孔的落葉與淤泥，避免積水倒灌。</li>
+            <li><strong>固定雜物：</strong>將陽台盆栽、衣架與易飛落物移入室內或確實綁牢。</li>
+            <li><strong>備妥物資：</strong>準備至少 3 天份飲用水、免煮乾糧、手電筒與充飽的行動電源。</li>
+          </ul>
+        </div>
+
+        <div class="phase-item">
+          <h3>2. 颱風影響期間（避險）</h3>
+          <ul>
+            <li><strong>遠離窗邊：</strong>拉上厚窗簾作為緩衝，避免緊貼迎風面玻璃觀看風雨。</li>
+            <li><strong>減少外出：</strong>非必要切勿出門，更不可前往海邊觀浪、溪邊戲水或登山。</li>
+            <li><strong>掌握示警：</strong>隨時關注中央氣象署與防災示警資訊，留意停水停電通知。</li>
+          </ul>
+        </div>
+
+        <div class="phase-item">
+          <h3>3. 颱風遠離後（復原）</h3>
+          <ul>
+            <li><strong>防範感電：</strong>遠離垂落或斷裂的電線與深積水區，發現異常立即通報。</li>
+            <li><strong>注意衛生：</strong>積水退去後清理環境並消毒，飲用水務必煮沸再飲用。</li>
+            <li><strong>檢視結構：</strong>檢查門窗密合度與屋頂排水，若有滲水或損壞儘速修繕。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊三：互動式防颱準備檢查表 -->
+    <section class="card">
+      <h2>✅ 防颱居家準備檢查表（互動測試）</h2>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span>完成進度：<strong id="progress-text">0 / 6 項（0%）</strong></span>
+          <span id="progress-badge">尚未完成</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" data-id="drain" /> 清理家門口與陽台排水孔／水溝</label></li>
+        <li><label><input type="checkbox" data-id="balcony" /> 移入或固定陽台盆栽與懸掛物</label></li>
+        <li><label><input type="checkbox" data-id="curtain" /> 確認迎風面厚窗簾可拉上緩衝</label></li>
+        <li><label><input type="checkbox" data-id="food" /> 備妥 3 天份飲用水與免煮糧食</label></li>
+        <li><label><input type="checkbox" data-id="power" /> 行動電源、手電筒與電池充飽電</label></li>
+        <li><label><input type="checkbox" data-id="meds" /> 備妥常備藥品與緊急聯絡資訊</label></li>
+      </ul>
+      <button type="button" class="btn-reset" id="reset-checklist">重置檢查清單</button>
+    </section>
+
+    <!-- 區塊四：互動式防颱觀念快問快答 -->
+    <section class="card">
+      <h2>🧠 防颱觀念小測驗</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-q">Q1. 颱風來襲前，在一般玻璃窗貼「米字型膠帶」可以有效增強抗風力嗎？</div>
+        <div class="quiz-btns">
+          <button type="button" class="quiz-btn" onclick="checkQuiz(1, false)">可以，貼越滿越安全</button>
+          <button type="button" class="quiz-btn" onclick="checkQuiz(1, true)">不行，反而可能造成應力集中</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-q">Q2. 面對強風來襲，以下哪一種居家防護做法最安全？</div>
+        <div class="quiz-btns">
+          <button type="button" class="quiz-btn" onclick="checkQuiz(2, true)">事先清通排水溝、拉上厚窗簾並待在室內</button>
+          <button type="button" class="quiz-btn" onclick="checkQuiz(2, false)">趁颱風眼無風無雨時趕快騎車去補貨</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    台灣天然災害防護指南 ｜ 依據最新科學防災觀念建立
+  </footer>
+
+  <script>
+    // 互動檢查表邏輯（含 localStorage 記憶狀態）
+    const checkboxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+    const progressText = document.getElementById('progress-text');
+    const progressFill = document.getElementById('progress-fill');
+    const progressBadge = document.getElementById('progress-badge');
+    const resetBtn = document.getElementById('reset-checklist');
+
+    function updateProgress() {
+      const total = checkboxes.length;
+      let checkedCount = 0;
+
+      checkboxes.forEach((cb) => {
+        const label = cb.parentElement;
+        if (cb.checked) {
+          checkedCount++;
+          label.classList.add('checked');
+        } else {
+          label.classList.remove('checked');
+        }
+        localStorage.setItem('typhoon_check_' + cb.dataset.id, cb.checked);
+      });
+
+      const percent = Math.round((checkedCount / total) * 100);
+      progressText.textContent = `${checkedCount} / ${total} 項（${percent}%）`;
+      progressFill.style.width = `${percent}%`;
+      progressBadge.textContent = percent === 100 ? '🎉 防颱準備完成！' : '準備進行中';
+    }
+
+    checkboxes.forEach((cb) => {
+      const saved = localStorage.getItem('typhoon_check_' + cb.dataset.id);
+      if (saved === 'true') cb.checked = true;
+      cb.addEventListener('change', updateProgress);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      checkboxes.forEach((cb) => (cb.checked = false));
+      updateProgress();
+    });
+
+    updateProgress();
+
+    // 互動小測驗邏輯
+    const explanations = {
+      1: {
+        ok: '答對了！貼膠帶無法增加玻璃抗風壓能力，反而可能因局部應力集中更容易破裂；建議改用防爆膜或拉上厚窗簾緩衝。',
+        no: '這是常見迷思喔！膠帶無法讓玻璃更耐風，還可能造成應力集中。正確做法是升級強化玻璃、貼建築防爆膜，或拉上厚窗簾。'
+      },
+      2: {
+        ok: '完全正確！提前清通水溝能預防積水，颱風期間待在室內並拉上厚窗簾，才能遠離掉落物與碎玻璃風險。',
+        no: '很危險喔！颱風眼過境後馬上會迎來反向強風豪雨，應事先備妥糧食，乖乖待在室內避免外出。'
+      }
+    };
+
+    function checkQuiz(qNum, isCorrect) {
+      const fb = document.getElementById('quiz-fb-' + qNum);
+      fb.className = 'quiz-feedback ' + (isCorrect ? 'correct' : 'wrong');
+      fb.textContent = isCorrect ? '✅ ' + explanations[qNum].ok : '❌ ' + explanations[qNum].no;
+    }
+  </script>
+</body>
+</html>
