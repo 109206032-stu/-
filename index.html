@@ -1033,7 +1033,7 @@
                 <div class="architecture-note">
                     <h4>🏗️ 系統架構與資安說明</h4>
                     <p>
-                        本平台採用<strong>「前端展示（GitHub Pages）＋ Python 後端管線（Google Colab）」分離架構</strong>。由後端 Python 定期擷取並正規化 CAP v1.2 警特報後輸出靜態 <code>alerts.json</code> 供前端讀取；基於 API 金鑰安全與 Meta 平台審核考量，<strong>Meta Graph API 自動發文模組置於後端 Python</strong>，前端則採免金鑰的安全半自動同步方案（一鍵轉發 Threads、瀏覽器原生 Canvas 生成 IG 圖卡 PNG 與複製文案）。
+                        本平台採用<strong>「前端展示（GitHub Pages）＋ 自動化資料管線（GitHub Actions + Python）」分離架構</strong>。由 GitHub Actions 每 30 分鐘定期執行 Python 腳本，向 NCDR 民生示警公開資料平台擷取並解析 CAP v1.2 警特報，更新靜態 <code>alerts.json</code> 供前端讀取（免去瀏覽器 CORS 限制與伺服器維護成本）；基於 API 金鑰安全與 Meta 平台審核考量，若需全自動發文則建議由後端模組處理，前端採免金鑰的安全半自動同步方案（一鍵轉發 Threads、瀏覽器原生 Canvas 生成 IG 圖卡 PNG 與複製文案）。
                     </p>
                 </div>
             </div>
