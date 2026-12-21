@@ -1,35 +1,483 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>地震防護與應對 - 台灣天然災害防護指南</title>
-    <style>
-        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #1e293b; line-height: 1.6; margin: 0; padding: 0; }
-        header { background-color: #0f172a; color: white; padding: 1rem 2rem; }
-        header a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
-        main { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-        h1 { margin-top: 0.5rem; }
-        section { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
-        .myth-buster { border-left: 4px solid #ef4444; background-color: #fef2f2; padding: 1rem; margin-top: 1rem; border-radius: 0 8px 8px 0; }
-        .myth-buster h3 { color: #b91c1c; margin-top: 0; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地震防護與應對｜台灣天然災害防護指南</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #eef2f7;
+      color: #2c3e50;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4298 0%, #3567cc 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 44px 20px 64px;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: -34px auto 48px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(24, 48, 96, 0.07);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      color: #475569;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+    }
+
+    /* 趴下、掩護、穩住 三步驟 */
+    .dch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .dch-step {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .dch-badge {
+      display: inline-block;
+      background: #1d4298;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .dch-step h3 {
+      font-size: 1.25rem;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+
+    .dch-step p {
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    /* 迷思破解區塊 */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .myth-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-left: 5px solid #ef4444;
+    }
+
+    .myth-title {
+      font-weight: 700;
+      color: #b91c1c;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .myth-fact {
+      background: #ecfdf5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      color: #065f46;
+      font-size: 0.94rem;
+    }
+
+    /* 互動情境切換 Tabs */
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .tab-btn.active {
+      background: #1d4298;
+      color: #ffffff;
+      border-color: #1d4298;
+      box-shadow: 0 4px 10px rgba(29, 66, 152, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px 22px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .tab-panel h3 {
+      color: #1e3a8a;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .do-dont-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .do-box, .dont-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.93rem;
+    }
+
+    .do-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .dont-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .do-box strong, .dont-box strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .do-box ul, .dont-box ul {
+      padding-left: 18px;
+    }
+
+    .do-box li, .dont-box li {
+      margin-bottom: 4px;
+    }
+
+    /* 平時與震後兩欄 */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-top: 4px solid #3567cc;
+    }
+
+    .info-box.after {
+      border-top-color: #059669;
+    }
+
+    .info-box h3 {
+      font-size: 1.1rem;
+      color: #1d4298;
+      margin-bottom: 10px;
+    }
+
+    .info-box.after h3 {
+      color: #047857;
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+      color: #475569;
+      font-size: 0.94rem;
+    }
+
+    .info-box li {
+      margin-bottom: 7px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.88rem;
+      padding: 10px 20px 36px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.55rem;
+      }
+      .card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <a href="../index.html">← 回到首頁</a>
-        <h1>地震防護與應對</h1>
-    </header>
-    <main>
-        <section>
-            <h2>發生時應對 (核心原則)</h2>
-            <p>地震發生時，最重要的原則是保護頭部與頸部，避免被掉落物砸傷。請立即採取 <strong>「趴下、掩護、穩住」</strong> 的動作。</p>
-            
-            <div class="myth-buster">
-                <h3>⚠️ 迷思破除：絕對不要尋找「黃金三角」</h3>
-                <p>若房屋在地震中有倒塌危險時，<strong>不要躲在黃金三角區域，這是已經完全過時且致命的資訊。</strong> 正確的方式是直接躲到堅固的桌子下面，並雙手抱住後腦杓，握緊桌腳直到搖晃停止。</p>
-            </div>
-        </section>
-    </main>
+  <header>
+    <a href="../index.html" class="back-link">← 返回台灣天然災害防護指南首頁</a>
+    <h1>🫨 地震防護與應對</h1>
+    <p>掌握「趴下、掩護、穩住」核心原則，破除致命防災迷思</p>
+  </header>
+
+  <main class="container">
+    <!-- 區塊一：核心保命三步驟 -->
+    <section class="card">
+      <h2>🛡️ 地震發生時：核心保命三步驟</h2>
+      <p class="section-desc">地震發生的當下，最重要的原則是<strong>保護頭部與頸部</strong>，避免被掉落物砸傷，切勿在劇烈搖晃中奔跑。</p>
+      <div class="dch-grid">
+        <div class="dch-step">
+          <span class="dch-badge">STEP 1｜DROP</span>
+          <h3>趴下</h3>
+          <p>雙手與雙膝著地放低重心，避免強震搖晃時重心不穩跌倒受傷。</p>
+        </div>
+        <div class="dch-step">
+          <span class="dch-badge">STEP 2｜COVER</span>
+          <h3>掩護</h3>
+          <p>迅速躲到堅固桌子底下；若附近無桌子，則蹲在牆角並用雙手或包包護住頭頸部。</p>
+        </div>
+        <div class="dch-step">
+          <span class="dch-badge">STEP 3｜HOLD ON</span>
+          <h3>穩住</h3>
+          <p>緊緊握住桌腳隨桌子移動，保持姿勢直到劇烈搖晃完全停止。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊二：迷思破除 -->
+    <section class="card">
+      <h2>🚨 破除常見地震迷思</h2>
+      <div class="myth-grid">
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思一：尋找「黃金三角」區域避難？</div>
+          <p>許多人認為地震時應躲在冰箱、沙發或衣櫃旁邊，等待建物倒塌形成三角空間。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>這是<strong>完全過時且致命</strong>的錯誤資訊！地震時大型家具會劇烈傾倒、滑移並壓傷人，無法預測空間位置。正確做法是直接躲入堅固桌下、護住後腦杓並握緊桌腳。
+          </div>
+        </div>
+
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思二：地震一來要馬上衝去開門、關瓦斯？</div>
+          <p>擔心門框變形或引發火災，在房子劇烈搖晃時立刻起身衝向大門或廚房。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>搖晃中移動最容易被掉落物砸傷、燙傷或被甩開的大門夾傷。除非當下正好站在爐火旁可順手關火，否則應<strong>先就地掩護，等搖晃停止後</strong>再去關火源與開啟逃生門。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊三：不同身處情境互動應對指南 -->
+    <section class="card">
+      <h2>📍 不同身處情境怎麼辦？（點擊切換）</h2>
+      <p class="section-desc">地震無法預測發生時間，點選下方不同場景，快速了解當下最安全的保命動作：</p>
+
+      <div class="tab-buttons" role="tablist">
+        <button type="button" class="tab-btn active" onclick="switchScene('room', this)">🏠 客廳／書房</button>
+        <button type="button" class="tab-btn" onclick="switchScene('bed', this)">🛏️ 睡夢中（床上）</button>
+        <button type="button" class="tab-btn" onclick="switchScene('kitchen', this)">🍳 廚房／浴室</button>
+        <button type="button" class="tab-btn" onclick="switchScene('outdoor', this)">🚗 戶外／開車中</button>
+      </div>
+
+      <div id="scene-room" class="tab-panel active">
+        <h3>🏠 室內客廳、書房或教室</h3>
+        <div class="do-dont-grid">
+          <div class="do-box">
+            <strong>✅ 應該這樣做</strong>
+            <ul>
+              <li>立即躲至堅固桌下，執行「趴下、掩護、穩住」。</li>
+              <li>遠離玻璃窗、吊燈、電視與未固定的高大書櫃。</li>
+              <li>若身邊無桌子，背對窗戶蹲在柱子旁護住頭頸。</li>
+            </ul>
+          </div>
+          <div class="dont-box">
+            <strong>❌ 千萬不要做</strong>
+            <ul>
+              <li>不要衝往陽台或樓梯間往下跑。</li>
+              <li>不要伸手去扶電視、酒櫃或魚缸，避免遭割傷壓傷。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene-bed" class="tab-panel">
+        <h3>🛏️ 半夜睡覺時（人在床上）</h3>
+        <div class="do-dont-grid">
+          <div class="do-box">
+            <strong>✅ 應該這樣做</strong>
+            <ul>
+              <li>留在床上轉身趴下，用枕頭或厚棉被緊緊護住頭部與頸部。</li>
+              <li>待搖晃停止後再下床，並先穿上拖鞋或厚底鞋，避免踩到碎玻璃。</li>
+            </ul>
+          </div>
+          <div class="dont-box">
+            <strong>❌ 千萬不要做</strong>
+            <ul>
+              <li>不要在摸黑且劇烈搖晃時跳下床亂跑，極易絆倒撞傷。</li>
+              <li>平時床頭上方不要掛重框畫作或擺放雜物。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene-kitchen" class="tab-panel">
+        <h3>🍳 廚房或浴室內</h3>
+        <div class="do-dont-grid">
+          <div class="do-box">
+            <strong>✅ 應該這樣做</strong>
+            <ul>
+              <li>廚房若正站在爐火旁，順手關火並立刻遠離滾湯與刀具，就地掩護。</li>
+              <li>浴室地面濕滑，應放低重心護住頭部，避開鏡子、玻璃拉門與高處瓶罐。</li>
+            </ul>
+          </div>
+          <div class="dont-box">
+            <strong>❌ 千萬不要做</strong>
+            <ul>
+              <li>人不在廚房時，切勿在搖晃中衝進去關瓦斯。</li>
+              <li>浴室內切勿急著衝出門，濕滑地面加上強震極易重摔。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene-outdoor" class="tab-panel">
+        <h3>🚗 走在戶外或開車途中</h3>
+        <div class="do-dont-grid">
+          <div class="do-box">
+            <strong>✅ 應該這樣做</strong>
+            <ul>
+              <li>戶外請用隨身包包保護頭部，迅速遠離建物外牆、招牌與電線桿，往空曠處移動。</li>
+              <li>開車時開雙黃燈、緩慢靠邊停車（避開高架橋、隧道與看板），拉手煞車留在車內。</li>
+            </ul>
+          </div>
+          <div class="dont-box">
+            <strong>❌ 千萬不要做</strong>
+            <ul>
+              <li>不要躲在騎樓下或緊貼老舊建築牆面，提防磁磚與冷氣機墜落。</li>
+              <li>行車中切勿突然急煞，以免後方追撞。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊四：平時準備與震後確認 -->
+    <section class="card">
+      <h2>🧰 平時防震準備與震後安全確認</h2>
+      <div class="two-col">
+        <div class="info-box">
+          <h3>🔧 平時居家減災（預防勝於搶救）</h3>
+          <ul>
+            <li><strong>固定大型家具：</strong>衣櫃、書櫃與電視加裝 L 型固定架或防滑墊，避免強震傾倒擋住逃生動線。</li>
+            <li><strong>重物放低處：</strong>較重的物品擺在櫃子下層，保持玄關、走道與大門口淨空。</li>
+            <li><strong>約定集合點：</strong>事先與家人約定災後緊急集合地點與聯絡方式（通訊中斷時改用簡訊或 1991 報平安平台）。</li>
+          </ul>
+        </div>
+
+        <div class="info-box after">
+          <h3>🔍 地震停止後（安全檢查）</h3>
+          <ul>
+            <li><strong>絕不搭電梯：</strong>撤離時務必走樓梯，避免停電或餘震導致受困電梯。</li>
+            <li><strong>確認瓦斯與電線：</strong>若聞到瓦斯味，立即輕開門窗通風並撤離，<strong>切勿點火或切換電燈開關</strong>。</li>
+            <li><strong>提防餘震與建物受損：</strong>遠離出現明顯 45 度斜裂縫的梁柱或牆面，隨時留意中央氣象署最新資訊。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    台灣天然災害防護指南 ｜ 依據內政部消防署最新防震觀念建立
+  </footer>
+
+  <script>
+    function switchScene(sceneId, btn) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.remove('active');
+      });
+
+      document.getElementById('scene-' + sceneId).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
 </body>
 </html>
