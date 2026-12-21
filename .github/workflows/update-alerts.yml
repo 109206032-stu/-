@@ -1,0 +1,39 @@
+name: Update NCDR alerts.json
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Fetch NCDR CAP alerts
+        run: python scripts/fetch_ncdr_alerts.py
+
+      - name: Commit and push alerts.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alerts.json
+          if git diff --staged --quiet; then
+            echo "alerts.json 無變動，略過 commit。"
+          else
+            git commit -m "Auto update alerts.json from NCDR"
+            git push
+          fi
