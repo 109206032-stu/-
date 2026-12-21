@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>火災逃生與應對｜台灣天然災害防護指南</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #eef2f7;
+      color: #2c3e50;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4298 0%, #3567cc 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 44px 20px 64px;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: -34px auto 48px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(24, 48, 96, 0.07);
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      color: #475569;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+    }
+
+    /* 核心八字口訣雙卡片 */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .rule-box {
+      border-radius: 14px;
+      padding: 22px;
+      border-top: 5px solid #2563eb;
+      background: #eff6ff;
+    }
+
+    .rule-box.smoke {
+      border-top-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .rule-tag {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: #1d4298;
+      margin-bottom: 10px;
+    }
+
+    .rule-box.smoke .rule-tag {
+      background: #b45309;
+    }
+
+    .rule-box h3 {
+      font-size: 1.25rem;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .rule-box ul {
+      padding-left: 18px;
+      color: #334155;
+      font-size: 0.94rem;
+    }
+
+    .rule-box li {
+      margin-bottom: 6px;
+    }
+
+    /* 三大迷思破解 */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .myth-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 18px;
+      border-left: 5px solid #ef4444;
+    }
+
+    .myth-title {
+      font-weight: 700;
+      color: #b91c1c;
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+
+    .myth-box p {
+      font-size: 0.92rem;
+      color: #475569;
+    }
+
+    .myth-fact {
+      background: #ecfdf5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      color: #065f46;
+      font-size: 0.92rem;
+    }
+
+    /* 互動式：火場逃生情境決策模擬器 */
+    .sim-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sim-step-badge {
+      background: #1d4298;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .sim-score {
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .sim-question {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 16px;
+    }
+
+    .sim-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .sim-opt-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-opt-btn:hover {
+      border-color: #3567cc;
+      background: #eff6ff;
+    }
+
+    .sim-feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .sim-feedback.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .sim-feedback.danger {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .sim-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #1d4298;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* 平時防火與滅火器口訣 */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-top: 4px solid #3567cc;
+    }
+
+    .info-box.equip {
+      border-top-color: #059669;
+    }
+
+    .info-box h3 {
+      font-size: 1.1rem;
+      color: #1d4298;
+      margin-bottom: 10px;
+    }
+
+    .info-box.equip h3 {
+      color: #047857;
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+      color: #475569;
+      font-size: 0.94rem;
+    }
+
+    .info-box li {
+      margin-bottom: 7px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.88rem;
+      padding: 10px 20px 36px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.55rem;
+      }
+      .card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../index.html" class="back-link">← 返回台灣天然災害防護指南首頁</a>
+    <h1>🔥 火災逃生與應對</h1>
+    <p>牢記「小火快逃、濃煙關門」，破除火場致命迷思</p>
+  </header>
+
+  <main class="container">
+    <!-- 區塊一：核心口訣 -->
+    <section class="card">
+      <h2>🧭 火場逃生黃金八字原則</h2>
+      <p class="section-desc">火場中最致命的往往不是火焰，而是<strong>高溫與劇毒濃煙</strong>。發現失火請立刻大喊「失火了！」示警並撥打 <strong>119</strong>，依現場狀況決定逃生或避難：</p>
+      <div class="rule-grid">
+        <div class="rule-box">
+          <span class="rule-tag">狀況 A｜火勢尚小、通道無濃煙</span>
+          <h3>🏃 小火快逃（往下逃生）</h3>
+          <ul>
+            <li>開門前先以<strong>手背輕觸門把</strong>，確認未發燙且門外無濃煙再離開。</li>
+            <li>立即循樓梯<strong>往 1 樓方向逃生</strong>，絕不搭乘電梯、不回頭收拾財物。</li>
+            <li>離開起火空間時<strong>隨手關門</strong>，可大幅延緩火煙擴散速度。</li>
+          </ul>
+        </div>
+
+        <div class="rule-box smoke">
+          <span class="rule-tag">狀況 B｜門把發燙或門外已見濃煙</span>
+          <h3>🚪 濃煙關門（就地避難）</h3>
+          <ul>
+            <li>切勿硬闖濃煙！立即關上<strong>非塑膠實心門</strong>（木門或防火門）阻隔濃煙。</li>
+            <li>用毛巾、衣物或膠帶塞緊門縫，避免濃煙從縫隙灌入室內。</li>
+            <li>移動至<strong>有對外窗處</strong>開窗呼救，並撥打 119 清楚回報受困樓層與位置。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊二：破除致命火災迷思 -->
+    <section class="card">
+      <h2>🚨 破除三大致命火災逃生迷思</h2>
+      <div class="myth-grid">
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思一：找「濕毛巾摀口鼻」穿越濃煙？</div>
+          <p>許多人以為只要拿濕毛巾遮住口鼻，就可以安全衝過充滿濃煙的走廊與樓梯間。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>濃煙上升速度極快（每秒 3～5 公尺），折返找水沾毛巾只會浪費黃金逃生時間；且濕毛巾<strong>無法過濾一氧化碳等劇毒氣體</strong>，遇到濃煙應直接「關門避難」。
+          </div>
+        </div>
+
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思二：逃不出去時「躲進浴室」最安全？</div>
+          <p>認為浴室有水源可潑水降溫，且有排水孔能獲得新鮮空氣，適合躲藏待援。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>浴室是火場最致命的陷阱！浴室門多為<strong>塑膠材質</strong>，遇高溫立刻融化變形，門下方還有通風百葉完全擋不住濃煙，且通常沒有對外窗可呼救。
+          </div>
+        </div>
+
+        <div class="myth-box">
+          <div class="myth-title">❌ 迷思三：樓梯往下有煙就改往頂樓跑？</div>
+          <p>覺得頂樓空曠空氣好，往下逃生受阻時直覺往上跑等待雲梯車救援。</p>
+          <div class="myth-fact">
+            <strong>✅ 正確觀念：</strong>高溫濃煙往上竄升的速度遠比人奔跑更快，往樓上跑極易在樓梯間被濃煙追上嗆昏。只要樓梯間出現濃煙，就應退回室內<strong>關門待援</strong>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊三：互動式火場瞬間決策模擬 -->
+    <section class="card">
+      <h2>🎮 火場瞬間決策模擬（3 關實戰測試）</h2>
+      <p class="section-desc">假設你正身處 5 樓公寓房間內，請依序做出當下最正確的判斷，看看你能否平安脫困：</p>
+
+      <div class="sim-box">
+        <div class="sim-header">
+          <span class="sim-step-badge" id="sim-badge">第 1 / 3 關</span>
+          <span class="sim-score" id="sim-status">請點選一個行動方案</span>
+        </div>
+
+        <div class="sim-question" id="sim-question"></div>
+        <div class="sim-options" id="sim-options"></div>
+        <div class="sim-feedback" id="sim-feedback"></div>
+
+        <div class="sim-actions">
+          <button type="button" class="btn-primary" id="sim-next" onclick="nextStep()">進入下一關 →</button>
+          <button type="button" class="btn-secondary" id="sim-restart" onclick="restartSim()">重新開始模擬</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊四：平時防火與初期處置 -->
+    <section class="card">
+      <h2>🧰 居家防火準備與緊急處置口訣</h2>
+      <div class="two-col">
+        <div class="info-box">
+          <h3>🔔 平時必做的三道防線</h3>
+          <ul>
+            <li><strong>安裝住警器：</strong>在臥室、客廳與走廊加裝「住宅用火災警報器」，熟睡時能提早偵測濃煙叫醒家人。</li>
+            <li><strong>常閉安全門：</strong>大樓梯間安全門平時務必保持關閉（切勿用門擋卡住），才能在火災時阻擋濃煙竄入樓梯。</li>
+            <li><strong>用電安全習慣：</strong>不共用高功率延長線、定期清理插頭灰塵，保持大門與逃生走道淨空。</li>
+          </ul>
+        </div>
+
+        <div class="info-box equip">
+          <h3>🧯 滅火器與身上著火口訣</h3>
+          <ul>
+            <li><strong>滅火器口訣「拉、瞄、壓、掃」：</strong>拉插銷 → 瞄準火源根部 → 壓握把 → 左右掃射。（僅限起火初期極小火勢，若火勢擴大或冒濃煙請立即逃生！）</li>
+            <li><strong>身上著火「停、躺、滾」：</strong>切勿奔跑（會助長火勢），應立即<strong>停下</strong>、雙手護臉<strong>躺下</strong>、左右<strong>翻滾</strong>壓熄火焰。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    台灣天然災害防護指南 ｜ 依據內政部消防署最新火災避難觀念建立
+  </footer>
+
+  <script>
+    const scenarios = [
+      {
+        q: "情境 1：你在 5 樓房間聞到濃重燒焦味並聽到警報聲，準備確認門外狀況，第一步應該怎麼做？",
+        options: [
+          {
+            text: "直接迅速拉開房門往外衝，把握時間逃離現場",
+            correct: false,
+            msg: "❌ 危險！如果門外已經充滿高溫濃煙或火焰，直接大開房門會讓熱煙瞬間湧入導致嗆傷或燒傷。請再選一次！"
+          },
+          {
+            text: "先用「手背」輕觸門把與門板，確認沒有發燙才微開門縫觀察",
+            correct: true,
+            msg: "✅ 完全正確！手背對溫度較敏感，且即使燙傷也不會像手掌痙攣抓緊門把，是開門前最安全的檢測動作。"
+          }
+        ]
+      },
+      {
+        q: "情境 2：手背測溫發現門把沒發燙，但微開門縫看到樓梯間已有大量濃煙往上竄，這時候應該怎麼做？",
+        options: [
+          {
+            text: "衝去拿濕毛巾摀住口鼻，低姿勢衝過濃煙往下逃",
+            correct: false,
+            msg: "❌ 致命迷思！濕毛巾擋不住劇毒的一氧化碳，且濃煙能見度低、高溫致命，強行穿越極易嗆昏。請重選！"
+          },
+          {
+            text: "立刻關上實心房門、塞緊門縫阻煙，改採就地避難並撥打 119",
+            correct: true,
+            msg: "✅ 判斷正確！看到濃煙就絕對不要穿越，落實「濃煙關門」才能為自己爭取最長的等待救援時間。"
+          },
+          {
+            text: "既然樓下有煙，馬上往上衝到頂樓等雲梯車",
+            correct: false,
+            msg: "❌ 很危險！濃煙向上竄升的速度比人跑得還快，往樓上跑很容易在樓梯間被濃煙追上受困。請重選！"
+          }
+        ]
+      },
+      {
+        q: "情境 3：你決定退回室內「關門避難」，此時應該選擇哪一個空間等待消防人員救援？",
+        options: [
+          {
+            text: "躲進浴室，裡面有水源可以潑水降溫，感覺最安全",
+            correct: false,
+            msg: "❌ 絕對不可以躲浴室！浴室多為塑膠門遇熱易融化，且下方有通風百葉會灌進濃煙，又多半沒有對外窗。請重選！"
+          },
+          {
+            text: "選擇「非塑膠實心門」且「有對外窗」的房間，塞緊門縫後到窗邊呼救並告知 119 位置",
+            correct: true,
+            msg: "✅ 完美通關！實心門能有效阻隔火煙，有對外窗則能保持呼吸並讓消防員第一時間鎖定你的受困位置。"
+          }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+
+    function renderStep() {
+      const item = scenarios[currentIdx];
+      document.getElementById("sim-badge").textContent = `第 ${currentIdx + 1} / ${scenarios.length} 關`;
+      document.getElementById("sim-status").textContent = "請點選一個行動方案";
+      document.getElementById("sim-question").textContent = item.q;
+
+      const optContainer = document.getElementById("sim-options");
+      optContainer.innerHTML = "";
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sim-opt-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(opt);
+        optContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById("sim-feedback");
+      fb.className = "sim-feedback";
+      fb.textContent = "";
+      document.getElementById("sim-next").style.display = "none";
+    }
+
+    function selectOption(opt) {
+      const fb = document.getElementById("sim-feedback");
+      const nextBtn = document.getElementById("sim-next");
+
+      if (opt.correct) {
+        fb.className = "sim-feedback ok";
+        fb.textContent = opt.msg;
+        if (currentIdx < scenarios.length - 1) {
+          document.getElementById("sim-status").textContent = "判斷正確！可前往下一關";
+          nextBtn.style.display = "inline-block";
+        } else {
+          document.getElementById("sim-status").textContent = "🎉 全部 3 關通關！已掌握正確火場逃生判斷";
+          nextBtn.style.display = "none";
+        }
+      } else {
+        fb.className = "sim-feedback danger";
+        fb.textContent = opt.msg;
+        document.getElementById("sim-status").textContent = "再想一下，換個更安全的選擇";
+        nextBtn.style.display = "none";
+      }
+    }
+
+    function nextStep() {
+      if (currentIdx < scenarios.length - 1) {
+        currentIdx++;
+        renderStep();
+      }
+    }
+
+    function restartSim() {
+      currentIdx = 0;
+      renderStep();
+    }
+
+    renderStep();
+  </script>
+</body>
+</html>
