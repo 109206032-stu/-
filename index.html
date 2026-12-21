@@ -3,22 +3,859 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣天然災害防護指南</title>
+    <title>台灣天然災害防護指南｜CAP v1.2 災情整合與社群快報中心</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
     <style>
-        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f0f4f8; color: #334155; line-height: 1.6; margin: 0; padding: 0; }
-        header { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; padding: 3rem 1rem; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        header h1 { margin: 0; font-size: 2.5rem; letter-spacing: 2px; }
-        header p { font-size: 1.1rem; opacity: 0.9; margin-top: 10px; }
-        main { max-width: 900px; margin: -2rem auto 2rem auto; padding: 0 1rem; }
-        .intro-card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); text-align: center; margin-bottom: 2.5rem; position: relative; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .disaster-card { background: white; padding: 2rem; border-radius: 12px; text-align: center; text-decoration: none; color: inherit; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 2px solid transparent; transition: all 0.3s ease; }
-        .disaster-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: #3b82f6; }
-        .emoji-icon { font-size: 4rem; display: block; margin-bottom: 1rem; }
-        .disaster-card h3 { margin: 0; color: #1e40af; font-size: 1.5rem; }
-        .disaster-card p { color: #64748b; font-size: 0.9rem; margin-top: 10px; }
-        .disabled { opacity: 0.6; cursor: not-allowed; }
-        .disabled:hover { transform: none; border-color: transparent; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        :root {
+            --primary-dark: #1e3a8a;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --extreme: #dc2626;
+            --extreme-bg: #fef2f2;
+            --severe: #ea580c;
+            --severe-bg: #fff7ed;
+            --moderate: #d97706;
+            --moderate-bg: #fffbeb;
+            --other-level: #0284c7;
+            --other-level-bg: #f0f9ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --radius: 12px;
+            --shadow: 0 4px 6px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ===== 保留既有 Header、Intro 與三張防災卡片樣式 ===== */
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            padding: 3rem 1rem 4rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        main {
+            max-width: 1120px;
+            margin: -2.2rem auto 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .guide-wrapper {
+            max-width: 960px;
+            margin: 0 auto 3rem auto;
+        }
+
+        .intro-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .intro-card h2 {
+            margin-top: 0;
+            color: #1e3a8a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .disaster-card {
+            background: white;
+            padding: 2rem 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .disaster-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: #3b82f6;
+        }
+
+        .emoji-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .disaster-card h3 {
+            margin: 0;
+            color: #1e40af;
+            font-size: 1.45rem;
+        }
+
+        .disaster-card p {
+            color: #64748b;
+            font-size: 0.92rem;
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+
+        .disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .disabled:hover {
+            transform: none;
+            border-color: transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* ===== CAP v1.2 儀表板區塊 ===== */
+        .cap-dashboard {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .cap-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 1.75rem 1.75rem 1.5rem 1.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cap-header-title h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .cap-header-title p {
+            margin: 0.35rem 0 0 0;
+            font-size: 0.92rem;
+            opacity: 0.9;
+        }
+
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(4px);
+        }
+
+        .mode-badge.demo {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        .mode-badge.live {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #10b981;
+        }
+
+        .mode-badge.local {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #3b82f6;
+        }
+
+        .cap-body {
+            padding: 1.5rem 1.75rem 2rem 1.75rem;
+        }
+
+        /* 模式切換工具列 */
+        .source-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .source-btn {
+            appearance: none;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .source-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            background: #eff6ff;
+        }
+
+        .source-btn.active {
+            background: var(--primary-dark);
+            color: #ffffff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+        }
+
+        .source-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .status-banner {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .status-banner.warning {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .status-banner.success {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        /* KPI 4 格 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.1rem 1rem;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-label {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.35rem;
+        }
+
+        .kpi-value {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            line-height: 1.2;
+        }
+
+        .kpi-value.danger {
+            color: var(--extreme);
+        }
+
+        .kpi-value.time {
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding-top: 0.45rem;
+        }
+
+        /* 多維度篩選器 */
+        .filter-panel {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+            gap: 0.9rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .filter-group label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.92rem;
+            color: var(--text);
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .reset-btn {
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* Plotly 圖表區塊 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1rem 0.5rem 1rem;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .chart-title {
+            margin: 0 0 0.5rem 0;
+            font-size: 1rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .plot-container {
+            width: 100%;
+            height: 320px;
+        }
+
+        /* 警報詳細清單 */
+        .alerts-section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alerts-section-head h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+        }
+
+        .alerts-count-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .alert-card:hover {
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .alert-card.severity-extreme {
+            border-left-color: var(--extreme);
+        }
+
+        .alert-card.severity-severe {
+            border-left-color: var(--severe);
+        }
+
+        .alert-card.severity-moderate {
+            border-left-color: var(--moderate);
+        }
+
+        .alert-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .badge-extreme {
+            background: var(--extreme);
+            color: #ffffff;
+        }
+
+        .badge-severe {
+            background: var(--severe);
+            color: #ffffff;
+        }
+
+        .badge-moderate {
+            background: var(--moderate);
+            color: #ffffff;
+        }
+
+        .badge-other {
+            background: var(--other-level);
+            color: #ffffff;
+        }
+
+        .badge-event {
+            background: #eff6ff;
+            color: var(--primary-dark);
+            border: 1px solid #bfdbfe;
+        }
+
+        .badge-sender {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .alert-headline {
+            margin: 0 0 0.65rem 0;
+            font-size: 1.15rem;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+
+        .alert-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.4rem 1.25rem;
+            font-size: 0.88rem;
+            color: #475569;
+            margin-bottom: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .alert-desc {
+            margin: 0 0 0.6rem 0;
+            font-size: 0.94rem;
+            color: var(--text);
+        }
+
+        .alert-instruction {
+            margin: 0 0 1rem 0;
+            font-size: 0.92rem;
+            color: #1e3a8a;
+            background: #eff6ff;
+            border-left: 3px solid var(--primary);
+            padding: 0.6rem 0.85rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.52rem 0.95rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-guide {
+            background: var(--primary-dark);
+            color: #ffffff;
+        }
+
+        .btn-guide:hover {
+            background: #1e40af;
+        }
+
+        .btn-threads {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .btn-threads:hover {
+            background: #374151;
+        }
+
+        .btn-ig {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: #ffffff;
+        }
+
+        .btn-ig:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 架構說明區塊 */
+        .architecture-note {
+            margin-top: 2rem;
+            padding: 1.25rem 1.4rem;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--primary-dark);
+            border-radius: 10px;
+            font-size: 0.88rem;
+            color: #475569;
+        }
+
+        .architecture-note h4 {
+            margin: 0 0 0.4rem 0;
+            color: var(--primary-dark);
+            font-size: 0.98rem;
+        }
+
+        .architecture-note p {
+            margin: 0;
+            line-height: 1.65;
+        }
+
+        /* IG 圖卡預覽 Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+        }
+
+        .modal-close {
+            border: none;
+            background: #f1f5f9;
+            color: #334155;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .canvas-preview-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            padding: 0.75rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .canvas-preview-wrap img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .caption-box {
+            margin-bottom: 1rem;
+        }
+
+        .caption-box label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.35rem;
+        }
+
+        .caption-box textarea {
+            width: 100%;
+            min-height: 110px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.65rem;
+            font-family: inherit;
+            font-size: 0.86rem;
+            color: var(--text);
+            resize: vertical;
+            background: #f8fafc;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .modal-btn {
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn-download {
+            background: var(--primary-dark);
+            color: #ffffff;
+        }
+
+        .modal-btn-download:hover {
+            background: #1e40af;
+        }
+
+        .modal-btn-copy {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .modal-btn-copy:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 0.7rem 1.25rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 1200;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem 1rem 2.5rem 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== RWD 響應式斷點 ===== */
+        @media (max-width: 960px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .filter-panel {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header h1 {
+                font-size: 1.9rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .cap-header {
+                padding: 1.25rem;
+            }
+            .cap-body {
+                padding: 1.15rem;
+            }
+            .filter-panel {
+                grid-template-columns: 1fr;
+            }
+            .alert-meta {
+                grid-template-columns: 1fr;
+            }
+            .modal-actions {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -26,34 +863,1084 @@
         <h1>🌍 台灣天然災害防護指南</h1>
         <p>建立正確防災觀念，保護你我的安全</p>
     </header>
+
     <main>
-        <div class="intro-card">
-            <h2>🚨 認識天然災害</h2>
-            <p>本站依據最新災防指引建立，旨在提供最正確的應對措施，並破除常見的防災迷思。請點擊下方卡片選擇主題：</p>
-        </div>
-        
-        <div class="grid">
-            <!-- 已經完成的地震頁面 -->
-            <a href="pages/earthquake.html" class="disaster-card">
-                <span class="emoji-icon">🫨</span>
-                <h3>地震防護與應對</h3>
-                <p>了解「趴下、掩護、穩住」的核心原則，破除黃金三角迷思。</p>
-            </a>
-            
-            <!-- 已經完成的颱風頁面 -->
-            <a href="pages/typhoon.html" class="disaster-card">
-                <span class="emoji-icon">🌀</span>
-                <h3>颱風防護與應對</h3>
-                <p>破除窗戶貼米字膠帶迷思，掌握居家防颱準備與互動檢查清單。</p>
-            </a>
-            
-            <!-- 已經完成的火災頁面 -->
-            <a href="pages/fire.html" class="disaster-card">
-                <span class="emoji-icon">🔥</span>
-                <h3>火災逃生與應對</h3>
-                <p>掌握「小火快逃、濃煙關門」原則，破除濕毛巾與躲浴室致命迷思。</p>
-            </a>
-        </div>
+        <!-- ===== 原有簡介與三張防災卡片（完整保留連結路徑） ===== -->
+        <section class="guide-wrapper" id="guide-cards">
+            <div class="intro-card">
+                <h2>🚨 認識天然災害</h2>
+                <p>本站依據最新災防指引建立，旨在提供最正確的應對措施，並破除常見的防災迷思。請點擊下方卡片選擇主題：</p>
+            </div>
+
+            <div class="grid">
+                <!-- 已經完成的地震頁面 -->
+                <a href="pages/earthquake.html" class="disaster-card">
+                    <span class="emoji-icon">🫨</span>
+                    <h3>地震防護與應對</h3>
+                    <p>了解「趴下、掩護、穩住」的核心原則，破除黃金三角迷思。</p>
+                </a>
+
+                <!-- 已經完成的颱風頁面 -->
+                <a href="pages/typhoon.html" class="disaster-card">
+                    <span class="emoji-icon">🌀</span>
+                    <h3>颱風防護與應對</h3>
+                    <p>破除窗戶貼米字膠帶迷思，掌握居家防颱準備與互動檢查清單。</p>
+                </a>
+
+                <!-- 已經完成的火災頁面 -->
+                <a href="pages/fire.html" class="disaster-card">
+                    <span class="emoji-icon">🔥</span>
+                    <h3>火災逃生與應對</h3>
+                    <p>掌握「小火快逃、濃煙關門」原則，破除濕毛巾與躲浴室致命迷思。</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- ===== 新增區塊：CAP v1.2 災情整合視覺化與社群快報中心 ===== -->
+        <section class="cap-dashboard" aria-label="CAP v1.2 災情整合視覺化與社群快報中心">
+            <div class="cap-header">
+                <div class="cap-header-title">
+                    <h2>📡 CAP v1.2 災情整合視覺化與社群快報中心</h2>
+                    <p>支援演練展示、本地靜態 JSON（Colab 產出）與 NCDR 公開資訊連線測試</p>
+                </div>
+                <span id="modeBadge" class="mode-badge demo">🧪 演練模式（模擬資料）</span>
+            </div>
+
+            <div class="cap-body">
+                <!-- 資料模式切換 -->
+                <div class="source-toolbar" role="group" aria-label="資料來源切換">
+                    <button type="button" class="source-btn active" id="btnModeDemo">🧪 複合災情演練資料</button>
+                    <button type="button" class="source-btn" id="btnModeJson">📄 讀取 alerts.json</button>
+                    <button type="button" class="source-btn" id="btnModeNcdr">🌐 嘗試即時連線 NCDR</button>
+                </div>
+
+                <div id="statusBanner" class="status-banner warning">
+                    <span>ℹ️</span>
+                    <span id="statusText">目前顯示「複合災情演練資料」（9 筆模擬 CAP v1.2 警報），方便展示多災種統計圖表與社群快報功能。</span>
+                </div>
+
+                <!-- KPI 4 格 -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">有效警報總數</div>
+                        <div class="kpi-value" id="kpiTotal">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">高警戒（Extreme / Severe）</div>
+                        <div class="kpi-value danger" id="kpiHigh">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">受影響縣市數</div>
+                        <div class="kpi-value" id="kpiCounties">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">資料最後更新時間</div>
+                        <div class="kpi-value time" id="kpiUpdated">--</div>
+                    </div>
+                </div>
+
+                <!-- 多維度篩選器 -->
+                <div class="filter-panel">
+                    <div class="filter-group">
+                        <label for="filterCategory">災害類型</label>
+                        <select id="filterCategory">
+                            <option value="ALL">全部類型</option>
+                            <option value="地震">地震</option>
+                            <option value="颱風">颱風</option>
+                            <option value="豪雨">豪雨</option>
+                            <option value="火災示警">火災示警</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterSeverity">警戒等級</label>
+                        <select id="filterSeverity">
+                            <option value="ALL">全部等級</option>
+                            <option value="Extreme">Extreme（極端／最高）</option>
+                            <option value="Severe">Severe（嚴重／高度）</option>
+                            <option value="Moderate">Moderate（中度／注意）</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterKeyword">縣市關鍵字</label>
+                        <input type="text" id="filterKeyword" placeholder="例如：台北、花蓮、高雄...">
+                    </div>
+                    <button type="button" class="reset-btn" id="btnResetFilters">重設篩選</button>
+                </div>
+
+                <!-- Plotly.js 互動視覺化圖表 -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">📊 各災害類型 × 警戒等級分佈</h3>
+                        <div id="chartCategorySeverity" class="plot-container"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">📍 各縣市警報影響次數排行</h3>
+                        <div id="chartCountyRank" class="plot-container"></div>
+                    </div>
+                </div>
+
+                <!-- CAP v1.2 警報詳細清單 -->
+                <div class="alerts-section-head">
+                    <h3>🗂️ CAP v1.2 警報詳細清單</h3>
+                    <span class="alerts-count-text" id="alertsCountText">顯示 0 筆警報</span>
+                </div>
+                <div id="alertsList" class="alerts-list"></div>
+
+                <!-- 架構說明小區塊 -->
+                <div class="architecture-note">
+                    <h4>🏗️ 系統架構與資安說明</h4>
+                    <p>
+                        本平台採用<strong>「前端展示（GitHub Pages）＋ Python 後端管線（Google Colab）」分離架構</strong>。由後端 Python 定期擷取並正規化 CAP v1.2 警特報後輸出靜態 <code>alerts.json</code> 供前端讀取；基於 API 金鑰安全與 Meta 平台審核考量，<strong>Meta Graph API 自動發文模組置於後端 Python</strong>，前端則採免金鑰的安全半自動同步方案（一鍵轉發 Threads、瀏覽器原生 Canvas 生成 IG 圖卡 PNG 與複製文案）。
+                    </p>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <footer>
+        台灣天然災害防護指南 ｜ <a href="https://109206032-stu.github.io/-/" style="color: #1e3a8a;">https://109206032-stu.github.io/-/</a>
+    </footer>
+
+    <!-- IG 災情圖卡預覽 Modal -->
+    <div id="igModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="igModalTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="igModalTitle">📸 IG 災情快報圖卡預覽（1080×1080）</h3>
+                <button type="button" class="modal-close" id="btnCloseModal" aria-label="關閉視窗">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="canvas-preview-wrap">
+                    <canvas id="igCanvas" width="1080" height="1080" style="display: none;"></canvas>
+                    <img id="igPreviewImg" alt="IG 災情圖卡預覽">
+                </div>
+                <div class="caption-box">
+                    <label for="igCaptionText">IG 建議發文文案（已自動整理 Hashtag）</label>
+                    <textarea id="igCaptionText" readonly></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-download" id="btnDownloadPng">⬇️ 下載 PNG 圖卡</button>
+                    <button type="button" class="modal-btn modal-btn-copy" id="btnCopyCaption">📋 一鍵複製 IG 發文文案</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 成功提示 -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const SITE_URL = "https://109206032-stu.github.io/-/";
+            const NCDR_ATOM_URL = "https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx";
+
+            const TAIWAN_COUNTIES = [
+                "台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣",
+                "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市",
+                "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣",
+                "台東縣", "澎湖縣", "金門縣", "連江縣"
+            ];
+
+            // 內建 9 筆符合台灣 CAP v1.2 欄位結構的複合災情演練資料
+            const DEMO_ALERTS = [
+                {
+                    identifier: "DEMO-CAP-2026-EQ-001",
+                    sender: "中央氣象署（演練）",
+                    sent: "2026-12-21T13:50:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "地震",
+                    severity: "Extreme",
+                    urgency: "Immediate",
+                    certainty: "Observed",
+                    headline: "【演練】花蓮外海發生規模 6.4 強震，預估東部與北部地區明顯搖晃",
+                    description: "震央位於花蓮縣政府東方外海約 28 公里，震源深度 19 公里。花蓮縣最大震度 5 強，宜蘭縣、南投縣 4 級，台北市、新北市 3 級。",
+                    instruction: "立即採取「趴下、掩護、穩住」，遠離窗戶與易掉落物，切勿搭電梯；震後檢查瓦斯與建築裂縫並留意餘震。",
+                    effective: "2026-12-21 13:50",
+                    expires: "2026-12-21 16:00",
+                    areaDesc: "花蓮縣、宜蘭縣、南投縣、新北市、台北市"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-EQ-002",
+                    sender: "中央氣象署（演練）",
+                    sent: "2026-12-21T14:02:00+08:00",
+                    status: "Exercise",
+                    msgType: "Update",
+                    event: "地震",
+                    severity: "Moderate",
+                    urgency: "Expected",
+                    certainty: "Observed",
+                    headline: "【演練】花蓮近海餘震警報，山區注意落石風險",
+                    description: "主震後陸續發生規模 4.6 有感餘震，震源淺層，東部山區邊坡土石鬆動風險升高。",
+                    instruction: "近期非必要避免前往山區道路與海邊懸崖；室內物品請提前固定並確認緊急避難包。",
+                    effective: "2026-12-21 14:02",
+                    expires: "2026-12-21 18:00",
+                    areaDesc: "花蓮縣、台東縣、宜蘭縣"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-TY-001",
+                    sender: "中央氣象署（演練）",
+                    sent: "2026-12-21T11:30:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "颱風",
+                    severity: "Extreme",
+                    urgency: "Immediate",
+                    certainty: "Likely",
+                    headline: "【演練】強烈颱風陸上警報：東南部與恆春半島嚴防強風巨浪",
+                    description: "颱風暴風圈已逐漸接近台灣東南部近海，預估陣風可達 12 至 14 級，沿海可能出現長浪與海水倒灌。",
+                    instruction: "固定室外懸掛物與陽台花盆，備妥飲水與手電筒，避免在颱風天前往海邊觀浪或外出巡查。",
+                    effective: "2026-12-21 11:30",
+                    expires: "2026-12-22 08:30",
+                    areaDesc: "台東縣、屏東縣、花蓮縣、高雄市"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-TY-002",
+                    sender: "中央氣象署（演練）",
+                    sent: "2026-12-21T12:00:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "颱風",
+                    severity: "Severe",
+                    urgency: "Expected",
+                    certainty: "Likely",
+                    headline: "【演練】颱風外圍環流強風特報：北部及中部沿海陣風 9 至 10 級",
+                    description: "受颱風外圍環流影響，北部與中部沿海空曠地區易有強陣風，高架道路行車需慎防側風偏移。",
+                    instruction: "騎士與高車體駕駛減速慢行，檢查門窗氣密與陽台排水孔，勿在窗戶貼米字膠帶替代強化防護。",
+                    effective: "2026-12-21 12:00",
+                    expires: "2026-12-22 06:00",
+                    areaDesc: "新北市、桃園市、台中市、苗栗縣、基隆市"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-RN-001",
+                    sender: "經濟部水利署（演練）",
+                    sent: "2026-12-21T12:45:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "豪雨",
+                    severity: "Severe",
+                    urgency: "Immediate",
+                    certainty: "Observed",
+                    headline: "【演練】一級淹水警戒：低窪地區時雨量突破 65 毫米",
+                    description: "受強對流雨帶滯留影響，多處測站 3 小時累積雨量超過 110 毫米，部分地下道與低窪社區恐出現積淹水。",
+                    instruction: "立即移置低窪處與地下室車輛，避免涉水通行或靠近排水溝與溪流，留意水電設備絕緣安全。",
+                    effective: "2026-12-21 12:45",
+                    expires: "2026-12-21 17:45",
+                    areaDesc: "高雄市、台南市、屏東縣"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-RN-002",
+                    sender: "中央氣象署（演練）",
+                    sent: "2026-12-21T13:15:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "豪雨",
+                    severity: "Moderate",
+                    urgency: "Expected",
+                    certainty: "Likely",
+                    headline: "【演練】大台北與基隆山區大雨特報，留意局部短時強降雨",
+                    description: "對流雲系移入北部山區與盆地東側，預估午後有局部大雨發生機率，山區能見度較低。",
+                    instruction: "通勤民眾請攜帶雨具並預留交通時間，行經山區路段減速並注意路面濕滑與落石。",
+                    effective: "2026-12-21 13:15",
+                    expires: "2026-12-21 21:00",
+                    areaDesc: "台北市、新北市、基隆市、宜蘭縣"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-FR-001",
+                    sender: "內政部消防署（演練）",
+                    sent: "2026-12-21T13:40:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "火災示警",
+                    severity: "Severe",
+                    urgency: "Immediate",
+                    certainty: "Observed",
+                    headline: "【演練】工業區倉儲火災濃煙擴散示警，下風處居民緊閉門窗",
+                    description: "工業區一處倉儲建物發生火警，消防隊搶救中，現場產生大量黑煙並向下風處區域飄散。",
+                    instruction: "周遭居民請緊閉門窗並開啟空氣清淨機；若身處火場請謹記「小火快逃、濃煙關門」，切勿躲入浴室。",
+                    effective: "2026-12-21 13:40",
+                    expires: "2026-12-21 19:00",
+                    areaDesc: "桃園市、新北市"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-FR-002",
+                    sender: "內政部消防署（演練）",
+                    sent: "2026-12-21T10:20:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "火災示警",
+                    severity: "Moderate",
+                    urgency: "Expected",
+                    certainty: "Likely",
+                    headline: "【演練】山林乾燥火警風險提升，嚴禁野外引火與亂丟菸蒂",
+                    description: "中部山區近日相對濕度偏低，枯枝落葉乾燥，極易引發林野雜草火警。",
+                    instruction: "登山與露營民眾切勿任意生火或施放煙火；發現火煙請立即遠離並撥打 119 通報。",
+                    effective: "2026-12-21 10:20",
+                    expires: "2026-12-22 10:20",
+                    areaDesc: "台中市、南投縣"
+                },
+                {
+                    identifier: "DEMO-CAP-2026-OT-001",
+                    sender: "農業部農村水保署（演練）",
+                    sent: "2026-12-21T13:10:00+08:00",
+                    status: "Exercise",
+                    msgType: "Alert",
+                    event: "土石流",
+                    severity: "Moderate",
+                    urgency: "Expected",
+                    certainty: "Likely",
+                    headline: "【演練】黃色土石流警戒：山區潛勢溪流周邊加強防災戒備",
+                    description: "連日降雨加上地震影響，部分坡地含水量偏高，相關潛勢溪流發布黃色警戒提醒。",
+                    instruction: "警戒區居民請備妥避難包並配合地方政府預防性疏散勸告，隨時留意溪水異常混濁或土石滾動聲響。",
+                    effective: "2026-12-21 13:10",
+                    expires: "2026-12-22 09:00",
+                    areaDesc: "花蓮縣、南投縣、台東縣"
+                }
+            ];
+
+            // 狀態管理
+            let currentAlerts = [];
+            let currentMode = "demo"; // 'demo' | 'json' | 'ncdr'
+            let lastUpdatedStr = "";
+            let currentIgAlert = null;
+
+            // DOM 元素
+            const elModeBadge = document.getElementById("modeBadge");
+            const elStatusBanner = document.getElementById("statusBanner");
+            const elStatusText = document.getElementById("statusText");
+            const elBtnDemo = document.getElementById("btnModeDemo");
+            const elBtnJson = document.getElementById("btnModeJson");
+            const elBtnNcdr = document.getElementById("btnModeNcdr");
+            const elKpiTotal = document.getElementById("kpiTotal");
+            const elKpiHigh = document.getElementById("kpiHigh");
+            const elKpiCounties = document.getElementById("kpiCounties");
+            const elKpiUpdated = document.getElementById("kpiUpdated");
+            const elFilterCategory = document.getElementById("filterCategory");
+            const elFilterSeverity = document.getElementById("filterSeverity");
+            const elFilterKeyword = document.getElementById("filterKeyword");
+            const elBtnResetFilters = document.getElementById("btnResetFilters");
+            const elAlertsList = document.getElementById("alertsList");
+            const elAlertsCountText = document.getElementById("alertsCountText");
+
+            const elIgModal = document.getElementById("igModal");
+            const elBtnCloseModal = document.getElementById("btnCloseModal");
+            const elIgCanvas = document.getElementById("igCanvas");
+            const elIgPreviewImg = document.getElementById("igPreviewImg");
+            const elIgCaptionText = document.getElementById("igCaptionText");
+            const elBtnDownloadPng = document.getElementById("btnDownloadPng");
+            const elBtnCopyCaption = document.getElementById("btnCopyCaption");
+            const elToast = document.getElementById("toast");
+
+            // 工具函式
+            function escapeHtml(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function formatNowTime() {
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, "0");
+                return `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            }
+
+            function showToast(message) {
+                elToast.textContent = message;
+                elToast.classList.add("show");
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => {
+                    elToast.classList.remove("show");
+                }, 2600);
+            }
+
+            function normalizeCountyName(text) {
+                return String(text || "").replace(/臺/g, "台");
+            }
+
+            function extractCounties(areaDesc) {
+                const normalized = normalizeCountyName(areaDesc);
+                const matched = [];
+                TAIWAN_COUNTIES.forEach((county) => {
+                    if (normalized.includes(county)) {
+                        matched.push(county);
+                    }
+                });
+                if (matched.length === 0 && areaDesc) {
+                    const fallback = String(areaDesc).split(/[、,，;；/]+/).map((s) => s.trim()).filter(Boolean);
+                    return fallback.slice(0, 3);
+                }
+                return matched;
+            }
+
+            function mapEventCategory(eventText, headlineText) {
+                const combined = `${eventText || ""} ${headlineText || ""}`;
+                if (/地震|震度|海嘯/.test(combined)) return "地震";
+                if (/颱風|強風|風力/.test(combined)) return "颱風";
+                if (/豪雨|大雨|淹水|降雨|雷雨/.test(combined)) return "豪雨";
+                if (/火災|火警|濃煙/.test(combined)) return "火災示警";
+                return "其他";
+            }
+
+            function normalizeSeverity(sev) {
+                const s = String(sev || "").toLowerCase();
+                if (s === "extreme") return "Extreme";
+                if (s === "severe") return "Severe";
+                if (s === "moderate") return "Moderate";
+                return "Moderate";
+            }
+
+            function getGuideLink(category) {
+                if (category === "地震") return { href: "pages/earthquake.html", label: "前往地震防護指南" };
+                if (category === "颱風" || category === "豪雨") return { href: "pages/typhoon.html", label: "前往颱風/豪雨指南" };
+                if (category === "火災示警") return { href: "pages/fire.html", label: "前往火災逃生指南" };
+                return { href: "#guide-cards", label: "瀏覽防災防護指南" };
+            }
+
+            function getSeverityMeta(severity) {
+                if (severity === "Extreme") {
+                    return { label: "Extreme", zhLabel: "極端高警戒", color: "#dc2626", bg: "#fef2f2", badgeClass: "badge-extreme", cardClass: "severity-extreme" };
+                }
+                if (severity === "Severe") {
+                    return { label: "Severe", zhLabel: "嚴重高警戒", color: "#ea580c", bg: "#fff7ed", badgeClass: "badge-severe", cardClass: "severity-severe" };
+                }
+                return { label: "Moderate", zhLabel: "中度注意", color: "#d97706", bg: "#fffbeb", badgeClass: "badge-moderate", cardClass: "severity-moderate" };
+            }
+
+            function normalizeAlertRecord(raw, idx) {
+                const info = raw.info ? (Array.isArray(raw.info) ? raw.info[0] : raw.info) : raw;
+                const area = info.area ? (Array.isArray(info.area) ? info.area[0] : info.area) : null;
+                const eventText = info.event || raw.event || "防災示警";
+                const headline = info.headline || raw.headline || raw.title || `${eventText}警報`;
+                const areaDesc = info.areaDesc || raw.areaDesc || (area && area.areaDesc) || "全台地區";
+                const severity = normalizeSeverity(info.severity || raw.severity || "Moderate");
+                const category = mapEventCategory(eventText, headline);
+                return {
+                    identifier: raw.identifier || info.identifier || `CAP-${idx + 1}`,
+                    sender: raw.senderName || info.senderName || raw.sender || "災防通報單位",
+                    event: eventText,
+                    category: category,
+                    severity: severity,
+                    headline: headline,
+                    description: info.description || raw.description || "請密切關注官方最新災防公告與現場狀況。",
+                    instruction: info.instruction || raw.instruction || "請依現場指揮與政府公告採取必要防護及避難措施。",
+                    effective: info.effective || raw.effective || raw.sent || "即時生效",
+                    expires: info.expires || raw.expires || "視官方最新公告解除",
+                    areaDesc: areaDesc
+                };
+            }
+
+            function setModeUI(mode, badgeText, badgeClass, bannerType, bannerIcon, statusMessage) {
+                currentMode = mode;
+                [elBtnDemo, elBtnJson, elBtnNcdr].forEach((b) => b.classList.remove("active"));
+                if (mode === "demo") elBtnDemo.classList.add("active");
+                if (mode === "json") elBtnJson.classList.add("active");
+                if (mode === "ncdr") elBtnNcdr.classList.add("active");
+
+                elModeBadge.textContent = badgeText;
+                elModeBadge.className = `mode-badge ${badgeClass}`;
+
+                elStatusBanner.className = `status-banner ${bannerType}`.trim();
+                elStatusBanner.innerHTML = `<span>${bannerIcon}</span><span>${escapeHtml(statusMessage)}</span>`;
+            }
+
+            // 資料載入：演練模式
+            function loadDemoMode(customMessage) {
+                currentAlerts = DEMO_ALERTS.map((item, idx) => normalizeAlertRecord(item, idx));
+                lastUpdatedStr = formatNowTime();
+                setModeUI(
+                    "demo",
+                    "🧪 演練模式（模擬資料）",
+                    "demo",
+                    "warning",
+                    "⚠️",
+                    customMessage || "目前顯示「複合災情演練資料」（9 筆模擬 CAP v1.2 警報），僅供系統展示與防災演練，並非即時災情。"
+                );
+                renderDashboard();
+            }
+
+            // 資料載入：讀取 alerts.json
+            async function loadLocalJsonMode() {
+                elBtnJson.disabled = true;
+                try {
+                    const response = await fetch("./alerts.json?t=" + Date.now(), { cache: "no-store" });
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const payload = await response.json();
+                    let list = [];
+                    if (Array.isArray(payload)) {
+                        list = payload;
+                    } else if (payload && Array.isArray(payload.alerts)) {
+                        list = payload.alerts;
+                    } else if (payload && Array.isArray(payload.items)) {
+                        list = payload.items;
+                    } else if (payload && payload.headline) {
+                        list = [payload];
+                    }
+
+                    if (list.length === 0) {
+                        loadDemoMode("已成功讀取 alerts.json，但目前檔案內無有效警報（0 筆），已自動退回「複合災情演練資料」以維持畫面展示。");
+                        return;
+                    }
+
+                    currentAlerts = list.map((item, idx) => normalizeAlertRecord(item, idx));
+                    lastUpdatedStr = payload.updated_at || payload.updatedAt || formatNowTime();
+                    setModeUI(
+                        "json",
+                        "📄 已連線本地 JSON 資料",
+                        "local",
+                        "success",
+                        "✅",
+                        `成功讀取本地 alerts.json（共 ${currentAlerts.length} 筆 CAP v1.2 警報資料）。`
+                    );
+                    renderDashboard();
+                } catch (err) {
+                    loadDemoMode(`讀取同目錄 alerts.json 失敗（${err.message || "找不到檔案"}）。若尚未由 Google Colab 產生檔案屬正常現象，已自動退回演練資料。`);
+                } finally {
+                    elBtnJson.disabled = false;
+                }
+            }
+
+            // 資料載入：嘗試即時連線 NCDR（容錯 CORS）
+            async function loadNcdrLiveMode() {
+                elBtnNcdr.disabled = true;
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 7000);
+                try {
+                    const response = await fetch(NCDR_ATOM_URL, {
+                        method: "GET",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const xmlText = await response.text();
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+                    const entries = Array.from(xmlDoc.getElementsByTagName("entry"));
+
+                    if (entries.length === 0) {
+                        loadDemoMode("已連線 NCDR 公開資訊來源，但當下無發布中的警報，已暫時維持演練資料展示。");
+                        return;
+                    }
+
+                    const parsedAlerts = entries.slice(0, 20).map((entry, idx) => {
+                        const title = entry.getElementsByTagName("title")[0]?.textContent?.trim() || "NCDR 即時警特報";
+                        const summary = entry.getElementsByTagName("summary")[0]?.textContent?.trim() || "請點選官方災防網站查閱完整內容。";
+                        const updated = entry.getElementsByTagName("updated")[0]?.textContent?.trim() || formatNowTime();
+                        const author = entry.getElementsByTagName("author")[0]?.textContent?.trim() || "NCDR 災害防救科技中心";
+                        const severityGuess = /紅色|強烈|規模\s*[6789]|一級|Extreme/i.test(title + summary)
+                            ? "Extreme"
+                            : /橙色|豪雨|警報|Severe/i.test(title + summary)
+                                ? "Severe"
+                                : "Moderate";
+                        return normalizeAlertRecord({
+                            identifier: `NCDR-${idx + 1}`,
+                            sender: author,
+                            event: mapEventCategory(title, summary),
+                            severity: severityGuess,
+                            headline: title,
+                            description: summary.replace(/<[^>]+>/g, ""),
+                            instruction: "請立即留意中央氣象署及地方政府最新防災公告，遠離危險區域。",
+                            effective: updated.replace("T", " ").slice(0, 16),
+                            expires: "依 NCDR 官方公告為準",
+                            areaDesc: title
+                        }, idx);
+                    });
+
+                    currentAlerts = parsedAlerts;
+                    lastUpdatedStr = formatNowTime();
+                    setModeUI(
+                        "ncdr",
+                        "🟢 已連線 NCDR 即時資料",
+                        "live",
+                        "success",
+                        "🌐",
+                        `已成功連線 NCDR 公開 Atom 來源，共擷取 ${currentAlerts.length} 筆最新警報。`
+                    );
+                    renderDashboard();
+                } catch (err) {
+                    clearTimeout(timer);
+                    loadDemoMode("瀏覽器直接連線 NCDR 受到 CORS 跨來源安全性政策阻擋或連線逾時（GitHub Pages 靜態前端常見限制）。建議透過 Google Colab Python 後端擷取並產生 alerts.json，目前先退回演練資料展示。");
+                } finally {
+                    elBtnNcdr.disabled = false;
+                }
+            }
+
+            // 取得目前篩選後的資料
+            function getFilteredAlerts() {
+                const cat = elFilterCategory.value;
+                const sev = elFilterSeverity.value;
+                const kw = normalizeCountyName(elFilterKeyword.value.trim()).toLowerCase();
+
+                return currentAlerts.filter((alert) => {
+                    if (cat !== "ALL" && alert.category !== cat) return false;
+                    if (sev !== "ALL" && alert.severity !== sev) return false;
+                    if (kw) {
+                        const haystack = normalizeCountyName(`${alert.areaDesc} ${alert.headline} ${alert.description}`).toLowerCase();
+                        if (!haystack.includes(kw)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            // 更新 KPI
+            function updateKPIs(alerts) {
+                const total = alerts.length;
+                const highCount = alerts.filter((a) => a.severity === "Extreme" || a.severity === "Severe").length;
+                const countySet = new Set();
+                alerts.forEach((a) => {
+                    extractCounties(a.areaDesc).forEach((c) => countySet.add(c));
+                });
+
+                elKpiTotal.textContent = String(total);
+                elKpiHigh.textContent = String(highCount);
+                elKpiCounties.textContent = String(countySet.size);
+                elKpiUpdated.textContent = lastUpdatedStr || "--";
+            }
+
+            // 繪製 Plotly 互動圖表
+            function updateCharts(alerts) {
+                const chart1El = document.getElementById("chartCategorySeverity");
+                const chart2El = document.getElementById("chartCountyRank");
+
+                if (typeof Plotly === "undefined") {
+                    chart1El.innerHTML = `<div class="empty-state">Plotly.js 圖表元件載入中或受網路阻擋，請重新整理頁面。</div>`;
+                    chart2El.innerHTML = `<div class="empty-state">Plotly.js 圖表元件載入中或受網路阻擋，請重新整理頁面。</div>`;
+                    return;
+                }
+
+                // 圖表一：災害類型 × 警戒等級堆疊長條圖
+                const categories = ["地震", "颱風", "豪雨", "火災示警", "其他"];
+                const levels = [
+                    { key: "Extreme", name: "Extreme（極端）", color: "#dc2626" },
+                    { key: "Severe", name: "Severe（嚴重）", color: "#ea580c" },
+                    { key: "Moderate", name: "Moderate（中度）", color: "#d97706" }
+                ];
+
+                const tracesCat = levels.map((lvl) => ({
+                    x: categories,
+                    y: categories.map((c) => alerts.filter((a) => a.category === c && a.severity === lvl.key).length),
+                    name: lvl.name,
+                    type: "bar",
+                    marker: { color: lvl.color },
+                    hovertemplate: "<b>%{x}</b><br>" + lvl.name + "：%{y} 筆<extra></extra>"
+                }));
+
+                const layoutCat = {
+                    barmode: "stack",
+                    margin: { l: 42, r: 16, t: 18, b: 42 },
+                    font: { family: "Noto Sans TC, sans-serif", color: "#334155" },
+                    legend: { orientation: "h", y: 1.16, x: 0 },
+                    yaxis: { title: "警報筆數", dtick: 1, rangemode: "tozero", gridcolor: "#e2e8f0" },
+                    xaxis: { fixedrange: true },
+                    paper_bgcolor: "rgba(0,0,0,0)",
+                    plot_bgcolor: "rgba(0,0,0,0)"
+                };
+
+                Plotly.react(chart1El, tracesCat, layoutCat, { responsive: true, displayModeBar: false });
+
+                // 圖表二：各縣市警報影響次數排行（橫向長條圖）
+                const countyCounts = {};
+                alerts.forEach((a) => {
+                    extractCounties(a.areaDesc).forEach((county) => {
+                        countyCounts[county] = (countyCounts[county] || 0) + 1;
+                    });
+                });
+
+                const sortedCounties = Object.entries(countyCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10)
+                    .reverse(); // 橫向 bar 由下往上，最高排在最上面
+
+                if (sortedCounties.length === 0) {
+                    Plotly.purge(chart2El);
+                    chart2El.innerHTML = `<div class="empty-state" style="margin-top: 3rem;">目前篩選條件下無縣市影響資料</div>`;
+                } else {
+                    if (chart2El.querySelector(".empty-state")) {
+                        chart2El.innerHTML = "";
+                    }
+                    const traceCounty = [{
+                        type: "bar",
+                        orientation: "h",
+                        x: sortedCounties.map((item) => item[1]),
+                        y: sortedCounties.map((item) => item[0]),
+                        marker: {
+                            color: sortedCounties.map((item) => item[1]),
+                            colorscale: [[0, "#93c5fd"], [1, "#1e3a8a"]]
+                        },
+                        hovertemplate: "<b>%{y}</b><br>影響警報次數：%{x} 次<extra></extra>"
+                    }];
+
+                    const layoutCounty = {
+                        margin: { l: 64, r: 22, t: 18, b: 42 },
+                        font: { family: "Noto Sans TC, sans-serif", color: "#334155" },
+                        xaxis: { title: "影響次數", dtick: 1, rangemode: "tozero", gridcolor: "#e2e8f0" },
+                        yaxis: { automargin: true },
+                        paper_bgcolor: "rgba(0,0,0,0)",
+                        plot_bgcolor: "rgba(0,0,0,0)"
+                    };
+
+                    Plotly.react(chart2El, traceCounty, layoutCounty, { responsive: true, displayModeBar: false });
+                }
+            }
+
+            // 建立 Threads / IG 通用社群快報文案
+            function buildSocialText(alert, isInstagram) {
+                const meta = getSeverityMeta(alert.severity);
+                const modeTag = currentMode === "demo" ? "【防災演練模擬快報】" : "【CAP v1.2 災情快報】";
+                const hashtags = `#台灣防災 #${alert.category.replace(/\s/g, "")} #CAP警報 #防災快報 #安全第一`;
+                if (isInstagram) {
+                    return [
+                        `${modeTag} ${alert.headline}`,
+                        `⚠️ 警戒等級：${alert.severity}（${meta.zhLabel}）`,
+                        `📍 影響區域：${alert.areaDesc}`,
+                        `🕒 有效時間：${alert.effective} ~ ${alert.expires}`,
+                        `✅ 應變建議：${alert.instruction}`,
+                        `🔗 完整防災指南與互動儀表板：${SITE_URL}`,
+                        "",
+                        hashtags
+                    ].join("\n");
+                }
+                return [
+                    `${modeTag} ${alert.headline}`,
+                    `警戒等級：${alert.severity}｜影響區域：${alert.areaDesc}`,
+                    `應變建議：${alert.instruction}`,
+                    `防災指南：${SITE_URL}`,
+                    hashtags
+                ].join("\n");
+            }
+
+            // 繪製警報詳細清單
+            function renderAlertsList(alerts) {
+                elAlertsCountText.textContent = `顯示 ${alerts.length} 筆警報（共 ${currentAlerts.length} 筆）`;
+
+                if (alerts.length === 0) {
+                    elAlertsList.innerHTML = `
+                        <div class="empty-state">
+                            <p style="margin: 0; font-size: 1rem;">找不到符合目前篩選條件的警報資料。</p>
+                            <p style="margin: 0.35rem 0 0 0; font-size: 0.88rem;">請嘗試切換災害類型、警戒等級或清除縣市關鍵字。</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                elAlertsList.innerHTML = alerts.map((alert, idx) => {
+                    const meta = getSeverityMeta(alert.severity);
+                    const guide = getGuideLink(alert.category);
+                    const threadsText = buildSocialText(alert, false);
+                    const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(threadsText)}`;
+
+                    return `
+                        <article class="alert-card ${meta.cardClass}">
+                            <div class="alert-top">
+                                <span class="badge ${meta.badgeClass}">${escapeHtml(meta.label)}｜${escapeHtml(meta.zhLabel)}</span>
+                                <span class="badge badge-event">${escapeHtml(alert.event)}（${escapeHtml(alert.category)}）</span>
+                                <span class="badge badge-sender">${escapeHtml(alert.sender)}</span>
+                            </div>
+                            <h4 class="alert-headline">${escapeHtml(alert.headline)}</h4>
+                            <div class="alert-meta">
+                                <div><strong>📍 影響區域：</strong>${escapeHtml(alert.areaDesc)}</div>
+                                <div><strong>🕒 有效時間：</strong>${escapeHtml(alert.effective)} ~ ${escapeHtml(alert.expires)}</div>
+                            </div>
+                            <p class="alert-desc">${escapeHtml(alert.description)}</p>
+                            <p class="alert-instruction"><strong>🛡️ 應變建議：</strong>${escapeHtml(alert.instruction)}</p>
+                            <div class="alert-actions">
+                                <a href="${escapeHtml(guide.href)}" class="action-btn btn-guide">📘 ${escapeHtml(guide.label)}</a>
+                                <a href="${escapeHtml(threadsUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn btn-threads">🧵 一鍵轉發 Threads</a>
+                                <button type="button" class="action-btn btn-ig" data-ig-index="${idx}">📸 生成 IG 災情圖卡 PNG</button>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+
+                // 綁定 IG 圖卡按鈕事件
+                elAlertsList.querySelectorAll("[data-ig-index]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const i = Number(btn.getAttribute("data-ig-index"));
+                        const selected = alerts[i];
+                        if (selected) {
+                            openIgModal(selected);
+                        }
+                    });
+                });
+            }
+
+            // 繁體中文自動換行輔助函式（避免文字切邊）
+            function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+                const chars = Array.from(String(text || ""));
+                let line = "";
+                let lineCount = 0;
+                let currentY = y;
+
+                for (let i = 0; i < chars.length; i++) {
+                    const ch = chars[i];
+                    if (ch === "\n") {
+                        ctx.fillText(line, x, currentY);
+                        line = "";
+                        currentY += lineHeight;
+                        lineCount++;
+                        if (maxLines && lineCount >= maxLines) return currentY;
+                        continue;
+                    }
+                    const testLine = line + ch;
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && line.length > 0) {
+                        if (maxLines && lineCount === maxLines - 1) {
+                            let truncated = line;
+                            while (truncated.length > 0 && ctx.measureText(truncated + "…").width > maxWidth) {
+                                truncated = truncated.slice(0, -1);
+                            }
+                            ctx.fillText(truncated + "…", x, currentY);
+                            return currentY + lineHeight;
+                        }
+                        ctx.fillText(line, x, currentY);
+                        line = ch;
+                        currentY += lineHeight;
+                        lineCount++;
+                    } else {
+                        line = testLine;
+                    }
+                }
+
+                if (line.length > 0) {
+                    ctx.fillText(line, x, currentY);
+                    currentY += lineHeight;
+                }
+                return currentY;
+            }
+
+            function roundRect(ctx, x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + width, y, x + width, y + height, radius);
+                ctx.arcTo(x + width, y + height, x, y + height, radius);
+                ctx.arcTo(x, y + height, x, y, radius);
+                ctx.arcTo(x, y, x + width, y, radius);
+                ctx.closePath();
+            }
+
+            // Canvas 繪製 1080×1080 IG 災情圖卡
+            function renderIgCardCanvas(alert) {
+                const canvas = elIgCanvas;
+                const ctx = canvas.getContext("2d");
+                const W = 1080;
+                const H = 1080;
+                const meta = getSeverityMeta(alert.severity);
+
+                // 背景
+                ctx.fillStyle = "#f0f4f8";
+                ctx.fillRect(0, 0, W, H);
+
+                // 外框卡片陰影與白底
+                ctx.save();
+                ctx.fillStyle = "#ffffff";
+                roundRect(ctx, 48, 48, W - 96, H - 96, 36);
+                ctx.fill();
+                ctx.clip();
+
+                // 頂部依警戒等級變色的標題列
+                ctx.fillStyle = meta.color;
+                ctx.fillRect(48, 48, W - 96, 170);
+
+                // 標題列文字
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 46px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                const topTitle = currentMode === "demo" ? "台灣防災演練快報" : "台灣 CAP 災情快報";
+                ctx.fillText(topTitle, 100, 128);
+
+                ctx.font = "500 28px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                ctx.fillStyle = "rgba(255,255,255,0.92)";
+                ctx.fillText(`警戒等級：${alert.severity}（${meta.zhLabel}）  ｜  ${alert.event}`, 100, 180);
+
+                // 災害標題
+                ctx.fillStyle = "#0f172a";
+                ctx.font = "900 48px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                let nextY = drawWrappedText(ctx, alert.headline, 100, 295, W - 200, 68, 3);
+
+                // 分隔線
+                nextY = Math.max(nextY + 12, 460);
+                ctx.strokeStyle = "#e2e8f0";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(100, nextY);
+                ctx.lineTo(W - 100, nextY);
+                ctx.stroke();
+
+                // 影響區域
+                nextY += 54;
+                ctx.fillStyle = "#1e3a8a";
+                ctx.font = "700 30px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                ctx.fillText("影響區域", 100, nextY);
+
+                ctx.fillStyle = "#334155";
+                ctx.font = "500 32px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                nextY = drawWrappedText(ctx, alert.areaDesc, 100, nextY + 46, W - 200, 48, 2);
+
+                // 有效時間
+                nextY += 18;
+                ctx.fillStyle = "#64748b";
+                ctx.font = "500 26px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                drawWrappedText(ctx, `有效時間：${alert.effective} ~ ${alert.expires}`, 100, nextY, W - 200, 38, 1);
+
+                // 關鍵應變建議區塊
+                const boxY = Math.max(nextY + 38, 635);
+                const boxH = 240;
+                ctx.fillStyle = "#eff6ff";
+                roundRect(ctx, 96, boxY, W - 192, boxH, 24);
+                ctx.fill();
+
+                ctx.fillStyle = "#1e3a8a";
+                ctx.fillRect(96, boxY, 14, boxH);
+
+                ctx.fillStyle = "#1e3a8a";
+                ctx.font = "700 30px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                ctx.fillText("關鍵應變建議", 136, boxY + 52);
+
+                ctx.fillStyle = "#1e293b";
+                ctx.font = "500 30px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                drawWrappedText(ctx, alert.instruction, 136, boxY + 104, W - 260, 46, 3);
+
+                // 底部浮水印列
+                ctx.fillStyle = "#1e3a8a";
+                ctx.fillRect(48, H - 138, W - 96, 90);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "700 24px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                const srcLabel = currentMode === "demo"
+                    ? "資料狀態：模擬演練資料（非即時警報）"
+                    : `資料來源：${alert.sender}`;
+                ctx.fillText(srcLabel, 96, H - 86);
+
+                ctx.textAlign = "right";
+                ctx.font = "500 22px 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+                ctx.fillStyle = "rgba(255,255,255,0.9)";
+                ctx.fillText(SITE_URL, W - 96, H - 86);
+                ctx.textAlign = "left";
+
+                ctx.restore();
+
+                return canvas.toDataURL("image/png");
+            }
+
+            function openIgModal(alert) {
+                currentIgAlert = alert;
+                const dataUrl = renderIgCardCanvas(alert);
+                elIgPreviewImg.src = dataUrl;
+                elIgCaptionText.value = buildSocialText(alert, true);
+                elIgModal.classList.add("open");
+            }
+
+            function closeIgModal() {
+                elIgModal.classList.remove("open");
+            }
+
+            function copyCaptionToClipboard() {
+                const text = elIgCaptionText.value;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast("已複製 IG 發文文案！");
+                    }).catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            }
+
+            function fallbackCopy(text) {
+                elIgCaptionText.focus();
+                elIgCaptionText.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("已複製 IG 發文文案！");
+                } catch (e) {
+                    showToast("複製失敗，請手動選取文字複製");
+                }
+            }
+
+            function downloadPngCard() {
+                if (!currentIgAlert) return;
+                const dataUrl = elIgCanvas.toDataURL("image/png");
+                const link = document.createElement("a");
+                const safeId = String(currentIgAlert.identifier || "alert").replace(/[^a-zA-Z0-9_-]/g, "_");
+                link.download = `disaster-card-${safeId}.png`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("已開始下載 IG 災情圖卡 PNG！");
+            }
+
+            // 總渲染函式
+            function renderDashboard() {
+                const filtered = getFilteredAlerts();
+                updateKPIs(filtered);
+                updateCharts(filtered);
+                renderAlertsList(filtered);
+            }
+
+            // 事件綁定
+            elBtnDemo.addEventListener("click", () => loadDemoMode());
+            elBtnJson.addEventListener("click", loadLocalJsonMode);
+            elBtnNcdr.addEventListener("click", loadNcdrLiveMode);
+
+            elFilterCategory.addEventListener("change", renderDashboard);
+            elFilterSeverity.addEventListener("change", renderDashboard);
+            elFilterKeyword.addEventListener("input", renderDashboard);
+            elBtnResetFilters.addEventListener("click", () => {
+                elFilterCategory.value = "ALL";
+                elFilterSeverity.value = "ALL";
+                elFilterKeyword.value = "";
+                renderDashboard();
+                showToast("已重設所有篩選條件");
+            });
+
+            elBtnCloseModal.addEventListener("click", closeIgModal);
+            elIgModal.addEventListener("click", (e) => {
+                if (e.target === elIgModal) closeIgModal();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && elIgModal.classList.contains("open")) {
+                    closeIgModal();
+                }
+            });
+
+            elBtnDownloadPng.addEventListener("click", downloadPngCard);
+            elBtnCopyCaption.addEventListener("click", copyCaptionToClipboard);
+
+            // RWD 圖表大小自動調整
+            let resizeTimer = null;
+            window.addEventListener("resize", () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (typeof Plotly !== "undefined") {
+                        const c1 = document.getElementById("chartCategorySeverity");
+                        const c2 = document.getElementById("chartCountyRank");
+                        if (c1 && c1.data) Plotly.Plots.resize(c1);
+                        if (c2 && c2.data) Plotly.Plots.resize(c2);
+                    }
+                }, 150);
+            });
+
+            // 初始化啟動（等待 Plotly defer 腳本就緒）
+            function init() {
+                loadDemoMode();
+                if (typeof Plotly === "undefined") {
+                    window.addEventListener("load", () => renderDashboard(), { once: true });
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
+    </script>
 </body>
 </html>
