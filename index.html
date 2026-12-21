@@ -901,7 +901,7 @@
             <div class="cap-header">
                 <div class="cap-header-title">
                     <h2>📡 CAP v1.2 災情整合視覺化與社群快報中心</h2>
-                    <p>支援演練展示、本地靜態 JSON（Colab 產出）與 NCDR 公開資訊連線測試</p>
+                    <p>資料由 GitHub Actions 每 30 分鐘自動同步 NCDR 民生示警公開資料平台</p>
                 </div>
                 <span id="modeBadge" class="mode-badge demo">🧪 演練模式（模擬資料）</span>
             </div>
@@ -910,8 +910,7 @@
                 <!-- 資料模式切換 -->
                 <div class="source-toolbar" role="group" aria-label="資料來源切換">
                     <button type="button" class="source-btn active" id="btnModeDemo">🧪 複合災情演練資料</button>
-                    <button type="button" class="source-btn" id="btnModeJson">📄 讀取 alerts.json</button>
-                    <button type="button" class="source-btn" id="btnModeNcdr">🌐 嘗試即時連線 NCDR</button>
+                    <button type="button" class="source-btn" id="btnModeJson">📄 NCDR 定期更新資料（alerts.json）</button>
                 </div>
 
                 <div id="statusBanner" class="status-banner warning">
@@ -1212,7 +1211,6 @@
             const elStatusText = document.getElementById("statusText");
             const elBtnDemo = document.getElementById("btnModeDemo");
             const elBtnJson = document.getElementById("btnModeJson");
-            const elBtnNcdr = document.getElementById("btnModeNcdr");
             const elKpiTotal = document.getElementById("kpiTotal");
             const elKpiHigh = document.getElementById("kpiHigh");
             const elKpiCounties = document.getElementById("kpiCounties");
@@ -1336,11 +1334,9 @@
 
             function setModeUI(mode, badgeText, badgeClass, bannerType, bannerIcon, statusMessage) {
                 currentMode = mode;
-                [elBtnDemo, elBtnJson, elBtnNcdr].forEach((b) => b.classList.remove("active"));
+                [elBtnDemo, elBtnJson].forEach((b) => b.classList.remove("active"));
                 if (mode === "demo") elBtnDemo.classList.add("active");
                 if (mode === "json") elBtnJson.classList.add("active");
-                if (mode === "ncdr") elBtnNcdr.classList.add("active");
-
                 elModeBadge.textContent = badgeText;
                 elModeBadge.className = `mode-badge ${badgeClass}`;
 
@@ -1396,7 +1392,7 @@
                         "local",
                         "success",
                         "✅",
-                        `成功讀取本地 alerts.json（共 ${currentAlerts.length} 筆 CAP v1.2 警報資料）。`
+                        `已載入最新 alerts.json（共 ${currentAlerts.length} 筆），此檔案由系統每 30 分鐘自動從 NCDR 民生示警公開資料平台更新。`
                     );
                     renderDashboard();
                 } catch (err) {
@@ -1887,7 +1883,6 @@
             // 事件綁定
             elBtnDemo.addEventListener("click", () => loadDemoMode());
             elBtnJson.addEventListener("click", loadLocalJsonMode);
-            elBtnNcdr.addEventListener("click", loadNcdrLiveMode);
 
             elFilterCategory.addEventListener("change", renderDashboard);
             elFilterSeverity.addEventListener("change", renderDashboard);
@@ -1929,7 +1924,7 @@
 
             // 初始化啟動（等待 Plotly defer 腳本就緒）
             function init() {
-                loadDemoMode();
+                loadLocalJsonMode();
                 if (typeof Plotly === "undefined") {
                     window.addEventListener("load", () => renderDashboard(), { once: true });
                 }
