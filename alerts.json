@@ -1,7 +1,55 @@
 {
-  "updated_at": "12/24 03:40",
+  "updated_at": "12/24 08:01",
   "source": "NCDR 民生示警公開資料平台",
   "alerts": [
+    {
+      "identifier": "THB-Bobe_634_24218_43595_20261224065108",
+      "sender": "交通部公路局",
+      "event": "道路封閉",
+      "severity": "Extreme",
+      "headline": "省道台61線 197K+0~197K+0 道路封閉",
+      "description": "彰化縣 芳苑鄉 台61線 197K+0~197K+0。受損狀況/管制原因: (事件等級2事故)：1自小客車與1輛貨車與1輛曳引車追撞事故。(傷亡情形:2人受傷已送醫)。",
+      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
+      "effective": "2026-12-24 06:25",
+      "expires": "2026-12-24 13:00",
+      "areaDesc": "彰化縣"
+    },
+    {
+      "identifier": "WRA_ReservoirWarn_20261224061840_0000",
+      "sender": "水利署",
+      "event": "水庫放流",
+      "severity": "Severe",
+      "headline": "寶山第二水庫(放水至 石井溪)：自由溢流",
+      "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
+      "instruction": "請沿岸附近民眾加強注意並遠離河床",
+      "effective": "2026-12-24 06:18",
+      "expires": "2026-12-24 09:18",
+      "areaDesc": "新竹市、新竹縣"
+    },
+    {
+      "identifier": "CWA-Weather_strong-wind_202612240428001",
+      "sender": "中央氣象署",
+      "event": "強風",
+      "severity": "Moderate",
+      "headline": "陸上強風特報(黃色燈號)",
+      "description": "風力偏強，24日清晨至晚上蘭嶼、屏東縣、澎湖縣、連江縣局部地區有平均風6級以上或陣風8級以上發生的機率(黃色燈號)，請注意。",
+      "instruction": "黃色燈號：注意！在戶外請小心路樹、不堅固建築或定置物被強風吹落之碎片；戶外工作者請注意安全；加強牢固戶外物品；行車減速慢行，留意大眾運輸延誤訊息。",
+      "effective": "2026-12-24 04:21",
+      "expires": "2026-12-24 22:00",
+      "areaDesc": "屏東縣、台東縣、澎湖縣、連江縣"
+    },
+    {
+      "identifier": "WRA_ReservoirWarn_20261224040840_0000",
+      "sender": "水利署",
+      "event": "水庫放流",
+      "severity": "Severe",
+      "headline": "寶山第二水庫(放水至 石井溪)：自由溢流",
+      "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
+      "instruction": "請沿岸附近民眾加強注意並遠離河床",
+      "effective": "2026-12-24 04:08",
+      "expires": "2026-12-24 07:08",
+      "areaDesc": "新竹市、新竹縣"
+    },
     {
       "identifier": "CWA-Weather_extremely-rain_202612240309001",
       "sender": "中央氣象署",
@@ -139,47 +187,47 @@
       "sender": "中央氣象署",
       "event": "強風",
       "severity": "Moderate",
-      "headline": "陸上強風特報(黃色燈號)",
+      "headline": "強風",
       "description": "風力偏強，23日上午至24日晚上蘭嶼、臺中市、屏東縣、澎湖縣、連江縣局部地區有平均風6級以上或陣風8級以上發生的機率(黃色燈號)，請注意。",
-      "instruction": "黃色燈號：注意！在戶外請小心路樹、不堅固建築或定置物被強風吹落之碎片；戶外工作者請注意安全；加強牢固戶外物品；行車減速慢行，留意大眾運輸延誤訊息。",
-      "effective": "2026-12-23 10:27",
-      "expires": "2026-12-24 22:00",
-      "areaDesc": "台中市、屏東縣、台東縣、澎湖縣、連江縣"
+      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
+      "effective": "2026-12-23 10:33",
+      "expires": "2026/12/24 下午 10",
+      "areaDesc": "台中市、屏東縣、澎湖縣、連江縣"
     },
     {
       "identifier": "WRA_ReservoirWarn_20261223070840_0000",
       "sender": "水利署",
       "event": "水庫放流",
-      "severity": "Severe",
-      "headline": "寶山第二水庫(放水至 石井溪)：自由溢流",
+      "severity": "Moderate",
+      "headline": "水庫放流",
       "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請沿岸附近民眾加強注意並遠離河床",
+      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
       "effective": "2026-12-23 07:08",
-      "expires": "2026-12-23 10:08",
+      "expires": "2026/12/23 上午 10",
       "areaDesc": "新竹市、新竹縣"
     },
     {
       "identifier": "WRA_ReservoirWarn_20261223050840_0000",
       "sender": "水利署",
       "event": "水庫放流",
-      "severity": "Severe",
-      "headline": "寶山第二水庫(放水至 石井溪)：自由溢流",
+      "severity": "Moderate",
+      "headline": "水庫放流",
       "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請沿岸附近民眾加強注意並遠離河床",
+      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
       "effective": "2026-12-23 05:08",
-      "expires": "2026-12-23 08:08",
+      "expires": "2026/12/23 上午 08",
       "areaDesc": "新竹市、新竹縣"
     },
     {
       "identifier": "WRA_ReservoirWarn_20261223030840_0000",
       "sender": "水利署",
       "event": "水庫放流",
-      "severity": "Severe",
-      "headline": "寶山第二水庫(放水至 石井溪)：自由溢流",
+      "severity": "Moderate",
+      "headline": "水庫放流",
       "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請沿岸附近民眾加強注意並遠離河床",
+      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
       "effective": "2026-12-23 03:08",
-      "expires": "2026-12-23 06:08",
+      "expires": "2026/12/23 上午 06",
       "areaDesc": "新竹市、新竹縣"
     },
     {
@@ -253,54 +301,6 @@
       "effective": "2026-12-22 16:33",
       "expires": "2026/12/23 上午 02",
       "areaDesc": "彰化縣、雲林縣、台南市、屏東縣、澎湖縣"
-    },
-    {
-      "identifier": "WRA_ReservoirWarn_20261222150840_0000",
-      "sender": "水利署",
-      "event": "水庫放流",
-      "severity": "Moderate",
-      "headline": "水庫放流",
-      "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
-      "effective": "2026-12-22 15:08",
-      "expires": "2026/12/22 下午 06",
-      "areaDesc": "新竹市、新竹縣"
-    },
-    {
-      "identifier": "WRA_ReservoirWarn_20261222130840_0001",
-      "sender": "水利署",
-      "event": "水庫放流",
-      "severity": "Moderate",
-      "headline": "水庫放流",
-      "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
-      "effective": "2026-12-22 13:08",
-      "expires": "2026/12/22 下午 04",
-      "areaDesc": "新竹市、新竹縣"
-    },
-    {
-      "identifier": "WRA_ReservoirWarn_20261222110840_0000",
-      "sender": "水利署",
-      "event": "水庫放流",
-      "severity": "Moderate",
-      "headline": "水庫放流",
-      "description": "水利署訊寶山第二水庫:(放水至石井溪):自由溢流,影響範圍:新竹縣，寶山鄉、峨眉鄉；新竹市，東區、北區、香山區",
-      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
-      "effective": "2026-12-22 11:08",
-      "expires": "2026/12/22 下午 02",
-      "areaDesc": "新竹市、新竹縣"
-    },
-    {
-      "identifier": "CWA-Weather_strong-wind_202612221034001",
-      "sender": "中央氣象署",
-      "event": "強風",
-      "severity": "Moderate",
-      "headline": "強風",
-      "description": "風力偏強，22日上午至晚上屏東縣、澎湖縣局部地區有平均風6級以上或陣風8級以上發生的機率(黃色燈號)，請注意。",
-      "instruction": "請密切留意中央氣象署及地方政府最新防災公告，並遠離危險區域。",
-      "effective": "2026-12-22 10:34",
-      "expires": "2026/12/22 下午 09",
-      "areaDesc": "屏東縣、澎湖縣"
     }
   ]
 }
